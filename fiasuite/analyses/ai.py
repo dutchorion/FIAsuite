@@ -17,6 +17,7 @@ Both policies also produce a per-crop map that localises generated regions.
 from __future__ import annotations
 
 import json
+import os
 import threading
 
 import cv2
@@ -32,7 +33,13 @@ _inference = threading.Lock()
 
 
 def use_gpu() -> bool:
-    """GPU (DirectML) inference is opt-in: config.json {"use_gpu": true}, set under Settings."""
+    """GPU (DirectML) inference is opt-in: config.json {"use_gpu": true}, set under Settings.
+
+    The environment variable FIASUITE_USE_GPU overrides it for unattended runs: when set it alone
+    decides (1/true/yes/on = GPU, anything else = CPU) and config.json is not read."""
+    env = os.environ.get("FIASUITE_USE_GPU")
+    if env is not None:
+        return env.strip().lower() in ("1", "true", "yes", "on")
     try:
         return bool(json.loads((app_dir() / "config.json").read_text(encoding="utf-8")).get("use_gpu", False))
     except (OSError, json.JSONDecodeError):

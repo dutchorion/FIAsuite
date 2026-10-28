@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fiasuite"
+dynamic = ["version"]
+description = "Forensic Image Analysis Suite"
+readme = "README.md"
+requires-python = ">=3.12"
+# lower bounds = the versions in requirements.txt (what the test suite was verified with)
+dependencies = [
+    "numpy>=2.5.3",
+    "scipy>=1.18.1",
+    "opencv-python-headless>=5.0.0.93",
+    "Pillow>=12.3.0",
+    "pillow-heif>=1.7.0",
+    "onnxruntime-directml>=1.24.4",
+    "requests>=2.34.2",
+    "c2pa-python>=0.37.10",
+]
+
+[project.optional-dependencies]
+ui = ["PySide6-Essentials>=6.11.2"]
+
+[tool.setuptools.dynamic]
+version = {attr = "fiasuite.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["fiasuite", "fiasuite.*"]
+
+[tool.setuptools.package-data]
+fiasuite = ["guide_examples/*"]

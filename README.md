@@ -2,7 +2,7 @@
 
 A portable Windows dashboard for finding image manipulation and AI generation, whether it affects the whole
 picture or only part of it. No installation, no command line: copy the `FIASuite` folder anywhere (USB stick
-included) and double-click **FIASuite.exe**. Everything runs locally; nothing leaves the PC unless you press an
+included) and double-click **FIASuite.bat**. Everything runs locally; nothing leaves the PC unless you press an
 upload button.
 
 ## Using it
@@ -178,6 +178,10 @@ exiftool.org and the SwinV2 detector from Hugging Face; neither needs an account
     .venv\Scripts\python -m pytest tests                  # ground-truth tests; model tests skip without models
     .venv\Scripts\python -m fiasuite                      # run from source
     .venv\Scripts\python tools\build_portable.py         # -> dist\FIASuite (full) and dist\FIASuite-slim
+
+**Linux.** The engine (not the desktop window) also runs headless on Linux: install `requirements-linux.txt`
+(the same pins with `onnxruntime` instead of `onnxruntime-directml`) or build the `Dockerfile`, and point
+`FIASUITE_HOME` at the folder holding `models/`, `config.json` and `fingerprints/`; ExifTool is taken from the system.
 
 **GPU.** Neural models run on the CPU unless *Settings > Run neural models on the GPU* is ticked. The GPU path
 uses DirectML, which works on NVIDIA, AMD and Intel; on an AMD Radeon 780M it gives the same scores as the CPU

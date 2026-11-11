@@ -47,8 +47,17 @@ def use_gpu() -> bool:
 
 
 def threads() -> int:
-    """CPU threads per ONNX session: config.json {"threads": n}. Default leaves half the cores to the desktop."""
+    """CPU threads per ONNX session: config.json {"threads": n}. Default leaves half the cores to the desktop.
+
+    The environment variable FIASUITE_THREADS overrides it for unattended runs: when set it alone
+    decides (a whole number, at least 1; anything else gives the default) and config.json is not read."""
     default = max(1, (os.cpu_count() or 4) // 2)
+    env = os.environ.get("FIASUITE_THREADS")
+    if env is not None:
+        try:
+            return max(1, int(env.strip()))
+        except ValueError:
+            return default
     try:
         return max(1, int(json.loads((app_dir() / "config.json").read_text(encoding="utf-8")).get("threads", default)))
     except (OSError, json.JSONDecodeError, TypeError, ValueError):

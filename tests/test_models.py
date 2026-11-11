@@ -26,6 +26,21 @@ def test_gpu_is_opt_in(tmp_path, monkeypatch):
     assert ai.use_gpu() is True
 
 
+def test_threads_env_overrides_config(tmp_path, monkeypatch):
+    """An unattended caller sets FIASUITE_THREADS; config.json is then not read at all."""
+    monkeypatch.setattr(ai, "app_dir", lambda: tmp_path)
+    (tmp_path / "config.json").write_text('{"threads": 3}', encoding="utf-8")
+    monkeypatch.delenv("FIASUITE_THREADS", raising=False)
+    assert ai.threads() == 3
+    monkeypatch.setattr(ai, "app_dir", lambda: (_ for _ in ()).throw(AssertionError("config.json read")))
+    monkeypatch.setenv("FIASUITE_THREADS", "5")
+    assert ai.threads() == 5
+    monkeypatch.setenv("FIASUITE_THREADS", "0")
+    assert ai.threads() == 1
+    monkeypatch.setenv("FIASUITE_THREADS", "many")
+    assert ai.threads() == max(1, (ai.os.cpu_count() or 4) // 2)
+
+
 def test_cpu_sessions_when_gpu_is_off():
     for entry in REGISTRY.values():
         assert ai._session(entry).get_providers() == ["CPUExecutionProvider"]

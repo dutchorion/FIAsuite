@@ -68,6 +68,13 @@ COMPONENTS = [
               url="https://huggingface.co/LPX55/detection-model-1-ONNX/resolve/"
                   "04b323d0b2f4300fd57b9059b1bb8b93782e2854/onnx/model_fp16.onnx",
               sha256="40809e0144cf3eb28bcc062710245266a689fb6d6c52f94c3876c04514394fef"),
+    Component("gpttrace", "GPTTrace v7 detector", "Optional third AI-image detector, trained on 2025-26 generators "
+              "(shown for information, not yet counted; about 3 s per image)",
+              "huggingface.co/nakas/gpttrace-img-v7 (fp16-weight ONNX, checksum verified)",
+              "CC BY-SA 4.0 (the weight file)", 604, "models/gpttrace_v7_fp16w.onnx", "url",
+              url="https://huggingface.co/nakas/gpttrace-img-v7/resolve/"
+                  "e344d082b6193d553bd5db1cca5539651bda94f8/onnx/model_fp16w.onnx",
+              sha256="879949bf015d0e2556d26f54eb588ed60097dba15b25cd5e3dfc5627c99019d2", default=False),
     Component("trustmark_q", "TrustMark decoder Q", "Content Credentials watermark check (Adobe TrustMark, default variant)",
               "cai-watermark.adobe.net (Adobe's ONNX export, checksum verified)", "MIT", 46,
               "models/trustmark_decoder_Q.onnx", "url",

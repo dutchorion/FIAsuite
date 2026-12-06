@@ -76,6 +76,28 @@
     "weight": 0
   },
   {
+    "id": "gpttrace",
+    "name": "GPTTrace v7 (PE-Core-L, 448 px, two views)",
+    "file": "gpttrace_v7_fp16w.onnx",
+    "kind": "classifier",
+    "size": 448,
+    "policy": "two_view",
+    "offset": 1.6993,
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "license": "CC BY-SA 4.0 (weights only; redistributed unchanged with attribution)",
+    "source": "https://huggingface.co/nakas/gpttrace-img-v7 (onnx/model_fp16w.onnx)",
+    "weight": 0
+  },
+  {
     "id": "trustmark_q",
     "name": "Adobe TrustMark decoder Q",
     "file": "trustmark_decoder_Q.onnx",

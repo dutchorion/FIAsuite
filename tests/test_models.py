@@ -1,6 +1,7 @@
 """Neural detectors through the ONNX path. Skipped when the (unversioned) models are not installed."""
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from fiasuite.analyses import ai
@@ -102,3 +103,12 @@ def test_gpu_selfcheck_rejects_a_crawling_gpu(monkeypatch):
     monkeypatch.setattr(time, "perf_counter", lambda: next(ticks))
     cpu, gpu = _FakeSession(lambda v: v), _FakeSession(lambda v: v)
     assert "needed 29 s" in ai.gpu_mismatch(gpu, cpu, ENTRY)
+
+
+@pytest.mark.skipif("gpttrace" not in REGISTRY, reason="GPTTrace v7 not installed")
+def test_gpttrace_two_views_match_its_reference_preprocessing():
+    """Logits from the model card's own two-view recipe (centre crop + squashed image, mean logit - offset)."""
+    examples = Path(ai.__file__).parents[1] / "guide_examples"
+    for name, logit in [("ai_generated.jpg", 0.882), ("ai_photo.jpg", -2.924)]:
+        p, grid, _ = ai.classify(Evidence(str(examples / name)), REGISTRY["gpttrace"])
+        assert abs(np.log(p / (1 - p)) - logit) < 0.01 and grid.shape == (1, 1)

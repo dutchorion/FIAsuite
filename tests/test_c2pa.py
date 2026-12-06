@@ -199,3 +199,10 @@ def test_ai_disclosure_assertion_is_shown(tmp_path, signer, photo):
     b.sign(signer, "image/jpeg", io.BytesIO(photo), out)
     res = scan(tmp_path, out.getvalue())
     assert "AI disclosure assertion" in titles(res), titles(res)
+
+
+def test_google_or_openai_generator_points_to_synthid(tmp_path, monkeypatch, photo):
+    store = {"active_manifest": "m", "validation_status": [], "manifests": {"m": {
+        "claim_generator_info": [{"name": "Google Gemini"}], "signature_info": {"issuer": "Google LLC"}, "assertions": []}}}
+    monkeypatch.setattr(metadata, "_read_c2pa", lambda *a: store)
+    assert "Generator also watermarks with SynthID" in titles(scan(tmp_path, photo))

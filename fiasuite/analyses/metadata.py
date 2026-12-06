@@ -380,6 +380,9 @@ def run_c2pa(ev: Evidence) -> Result:
                  ("Validation state", str(store.get("validation_state", ""))),
                  ("Trust list", TRUST_LIST_NAMES[trust_list])]
     res.findings.append(Finding(INFO, "Content Credentials present", f"Generator: {gen}\nSigner: {sig.get('issuer', '?')}"))
+    if re.search(r"google|gemini|imagen|openai|chatgpt|dall", gen, re.I):
+        from .ai import SYNTHID_HINT
+        res.findings.append(Finding(INFO, "Generator also watermarks with SynthID", SYNTHID_HINT))
     if trust_list == "official":
         res.findings.append(Finding(INFO, "Signer on the official C2PA trust list",
             f"{sig.get('issuer', '?')} holds a certificate that chains to the C2PA Trust List."))

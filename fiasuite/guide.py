@@ -365,7 +365,11 @@ GUIDE: dict[str, dict] = {
                      "pass unnoticed (Nebioglu et al., 2026). Use TruFor and the signal tools to localise an edit.",
                      "Documents (invoices, receipts, certificates, screenshots of text) are harder than photographs: "
                      "detectors trained on natural images lose more than 7 points of AUC on AI-generated documents "
-                     "(Fu et al., 2026). Treat a low score on a document with extra caution."],
+                     "(Fu et al., 2026). Treat a low score on a document with extra caution.",
+                     "SynthID, the invisible watermark in Google's and (since May 2026) OpenAI's images, cannot be "
+                     "checked offline. When the result is inconclusive FIAsuite points to Google's SynthID Detector ('Watermark check') "
+                     "portal as a manual step; it uploads nothing itself. A negative there covers only SynthID-marked "
+                     "generators."],
         "sources": [("J. Park & A. Owens, Community Forensics (paper)", "https://arxiv.org/abs/2411.04125"),
                     ("Community Forensics model", "https://huggingface.co/OwensLab/commfor-model-384"),
                     ("SwinV2 AI-image detector model", "https://huggingface.co/haywoodsloan/ai-image-detector-deploy"),
@@ -376,7 +380,8 @@ GUIDE: dict[str, dict] = {
                     ("Nebioglu, Bilgiç & Popescu, AI-Generated Image Detectors Overrely on Global Artifacts: "
                      "Evidence from Inpainting Exchange (2026)", "https://arxiv.org/abs/2602.00192"),
                     ("Z. Fu et al., Beyond Natural Images: Rethinking AI-Generated Image Detection in Documents (2026)",
-                     "https://arxiv.org/abs/2609.14352")],
+                     "https://arxiv.org/abs/2609.14352"),
+                    ("Google SynthID Detector portal (manual check, Google sign-in)", "https://synthid.com/")],
     },
     "trufor": {
         "what": "TruFor combines the image with a learned camera-noise fingerprint (Noiseprint++) in a transformer and "

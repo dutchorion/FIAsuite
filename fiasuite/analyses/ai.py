@@ -272,7 +272,18 @@ def detect(ev: Evidence, max_tiles: int = 24) -> Result:
         "commercial generators (Flux, Midjourney v7, Firefly, Imagen) - a low score does NOT establish authenticity. "
         "Heavy JPEG compression, resizing and screenshots reduce accuracy further. Treat the result as one piece of "
         "evidence next to metadata, C2PA and the signal analyses."))
+    if 0.15 < res.score < 0.85 or not agree:
+        res.findings.append(Finding(INFO, "Inconclusive: check SynthID by hand",
+            SYNTHID_HINT))
     return res
+
+
+SYNTHID_HINT = ("Images from Google (Gemini, Imagen, Nano Banana) and, since May 2026, from OpenAI carry Google's "
+                "invisible SynthID watermark, which FIAsuite cannot read: no offline detector or public API exists. "
+                "Google's SynthID Detector checks it ('Watermark check' in the toolbar opens synthid.com; Google sign-in, daily "
+                "quota). Uploading sends the "
+                "file to Google, so decide first whether the case allows that. 'Not detected' does not mean real: "
+                "only SynthID-marked generators are covered.")
 
 
 # ------------------------------------------------------------------ forgery localisation (TruFor)

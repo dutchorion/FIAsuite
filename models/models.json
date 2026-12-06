@@ -127,5 +127,16 @@
     "size": 256,
     "license": "MIT",
     "source": "https://github.com/facebookresearch/videoseal (ONNX conversion of y_256b_img.jit)"
+  },
+  {
+    "id": "pixelseal",
+    "name": "PixelSeal extractor",
+    "file": "pixelseal_detector.onnx",
+    "kind": "videoseal",
+    "mark": "PixelSeal",
+    "size": 256,
+    "min_strength": 4,
+    "license": "MIT",
+    "source": "https://github.com/facebookresearch/videoseal (ONNX conversion of the PixelSeal checkpoint's extractor)"
   }
 ]

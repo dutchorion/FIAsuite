@@ -161,8 +161,9 @@ GUIDE: dict[str, dict] = {
                      "proprietary version this extractor does not read.",
                      "The extractor's own 'detection' output does not separate marked from unmarked images in the 1.0 "
                      "release; FIASuite ignores it and uses the signal strength.",
-                     "PixelSeal, Meta's newer model, needs its own extractor; a PixelSeal mark may read as no "
-                     "watermark here.",
+                     "Video Seal 1.0 and PixelSeal (Meta's newer model) each need their own extractor; both run, and "
+                     "the table shows which one read the mark. PixelSeal's threshold is 4, because unmarked images "
+                     "reached 2.8 with it.",
                      "A watermark says the file passed through software that embeds it. Except for a known generator's "
                      "constant, it says nothing about whether the scene is real."],
         "sources": [("Meta FAIR Video Seal (code, models, MIT licence)", "https://github.com/facebookresearch/videoseal"),

@@ -65,3 +65,11 @@ def test_unmarked_images_are_not_reported(tmp_path):
     for path in images:
         res = videoseal.detect(Evidence(str(path)))
         assert res.findings[0].title == "No Video Seal watermark", path.name
+
+
+@pytest.mark.skipif(not any(e["id"] == "pixelseal" for e in videoseal.extractors()), reason="PixelSeal not installed")
+def test_pixelseal_mark_is_read_by_its_own_extractor():
+    res = videoseal.detect(Evidence(str(DATA / "pixelseal.jpg")))
+    assert [f.title for f in res.findings] == ["PixelSeal watermark found"]
+    assert dict(res.table)["PixelSeal extractor: payload"].startswith("2e1af969")
+    assert res.metrics["videoseal"] < videoseal.MIN_STRENGTH                # Video Seal 1.0 does not read it

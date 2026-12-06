@@ -22,7 +22,8 @@ AI_GENERATORS = re.compile(
     r"\b(midjourney|dall[\-·. ]?e ?[23]|stable[\- ]?diffusion|sdxl|comfyui|automatic1111|invokeai|novelai|"
     r"adobe firefly|made with google ai|gpt-image|black forest labs|flux\.?1|flux[\- ](dev|pro|schnell)|"
     r"leonardo\.?ai|playground ai|bing image creator|copilot designer|dreamstudio|nightcafe|craiyon|fooocus|"
-    r"seedream|qwen-image|ai[\- ]generated|generative fill|trainedalgorithmicmedia|"
+    r"seedream|qwen-image|ai[\- ]generated|generative (?:fill|expand|upscale|recompose|restyle)|firefly upscaler|"
+    r"trainedalgorithmicmedia|"
     r"trained algorithmic media)\b", re.I)
 # also ordinary words ('a firefly at dusk', 'Gemini constellation', 'runway show'): only meaningful where a
 # tag names the software or the source of the file
@@ -36,6 +37,9 @@ EDITORS = re.compile(
     r"\b(photoshop|gimp|affinity|pixelmator|snapseed|picsart|facetune|canva|paint\.net|luminar|"
     r"acdsee|photoscape|polarr|remini|faceapp|meitu|topaz|pixlr|fotor|inpaint|paintshop|corel|"
     r"photodirector|lensa|airbrush|beautyplus|retouch)\b", re.I)
+
+# Photoshop 2027 adds Content Credentials by itself when a generative tool ran, including inside routine tools
+PHOTOSHOP_2027 = re.compile(r"photoshop (?:2027|28\.\d)", re.I)
 
 RAW_DEVELOPERS = re.compile(r"\b(lightroom|camera raw|capture one|darktable|rawtherapee|dxo|on1|"
                             r"digital photo professional|nx studio|imaging edge)\b", re.I)
@@ -161,6 +165,12 @@ def run_metadata(ev: Evidence) -> Result:
                          f"{soft}\nNormal photographic workflow, but local adjustments and healing are possible."))
     elif soft:
         f.append(Finding(INFO, "Software", soft))
+    if PHOTOSHOP_2027.search(soft):
+        f.append(Finding(NOTE, "Saved by Photoshop 2027 (28.x)",
+                         "From version 28 Photoshop attaches Content Credentials automatically whenever a generative "
+                         "tool ran, and routine tools (Remove, upscaling, masking) can call generative models without "
+                         "this being obvious to the user. See the C2PA tool: a generative record there shows that such a "
+                         "tool was used during editing, not which pixels it changed."))
 
     history = tag(meta, "HistoryAction")
     if history:
@@ -313,10 +323,20 @@ def run_c2pa(ev: Evidence) -> Result:
     if ev.is_jpeg or ev.is_png:                    # renamed files are common; trust the signature
         mime = "image/jpeg" if ev.is_jpeg else "image/png"
     try:
-        with c2pa.Reader(mime, io.BytesIO(ev.data)) as reader:
+        # never contact a manifest server on our own: the user decides what leaves the machine (online tools)
+        context = c2pa.Context(c2pa.Settings.from_dict({"verify": {"remote_manifest_fetch": False}}))
+        with c2pa.Reader(mime, io.BytesIO(ev.data), context=context) as reader:
             store = json.loads(reader.json())
     except Exception as exc:
-        if "ManifestNotFound" in str(exc) or "no JUMBF" in str(exc) or "not found" in str(exc).lower():
+        remote = re.search(r"fetch remote manifests? from url (\S+)", str(exc))
+        if remote:
+            res.findings.append(Finding(NOTE, "Content Credentials stored online only",
+                f"The file carries no manifest itself, only a link to one on a server:\n{remote.group(1)}\n"
+                "It was not downloaded. Open the link or the Content Credentials Verify site to read it; Photoshop "
+                "and other Adobe apps can publish credentials this way."))
+            res.table = [("Remote manifest", remote.group(1))]
+            res.score = 0.3
+        elif "ManifestNotFound" in str(exc) or "no JUMBF" in str(exc) or "not found" in str(exc).lower():
             res.findings.append(Finding(INFO, "No Content Credentials",
                 "No C2PA manifest is embedded. Most images have none; absence proves nothing."))
             res.score = 0.05
@@ -334,7 +354,9 @@ def run_c2pa(ev: Evidence) -> Result:
                  ("Validation state", str(store.get("validation_state", "")))]
     res.findings.append(Finding(INFO, "Content Credentials present", f"Generator: {gen}\nSigner: {sig.get('issuer', '?')}"))
 
-    for manifest in store.get("manifests", {}).values():
+    generative = False
+    for label, manifest in store.get("manifests", {}).items():
+        earlier = " (earlier in the edit history)" if label != store.get("active_manifest") else ""
         for assertion in manifest.get("assertions", []):
             if not str(assertion.get("label", "")).startswith("c2pa.actions"):
                 continue
@@ -343,13 +365,27 @@ def run_c2pa(ev: Evidence) -> Result:
                 agent = action.get("softwareAgent", "")
                 agent = agent.get("name", "") if isinstance(agent, dict) else agent
                 dst = str(action.get("digitalSourceType", ""))
-                res.table.append(("Action", f"{name}  {agent}  {dst.rsplit('/', 1)[-1]}".strip()))
-                if "compositeWithTrainedAlgorithmicMedia" in dst:
-                    res.findings.append(Finding(ALERT, "Signed record of generative-AI editing", f"{name} by {agent}"))
-                elif "trainedAlgorithmicMedia" in dst:
-                    res.findings.append(Finding(ALERT, "Signed declaration: created by generative AI", f"{name} by {agent}"))
+                what = f"{name} by {agent}" + (f": {action['description']}" if action.get("description") else "")
+                res.table.append(("Action", f"{name}  {agent}  {dst.rsplit('/', 1)[-1]}  {action.get('description', '')}"
+                                  .strip() + earlier))
+                kind = dst.rsplit("/", 1)[-1]
+                if kind in ("compositeWithTrainedAlgorithmicMedia", "compositeSynthetic"):
+                    generative = True
+                    res.findings.append(Finding(ALERT, "Signed record of generative-AI editing" + earlier, what))
+                elif kind == "trainedAlgorithmicMedia":
+                    generative = True
+                    res.findings.append(Finding(ALERT, "Signed declaration: created by generative AI" + earlier, what))
+                elif kind == "algorithmicallyEnhanced":
+                    res.findings.append(Finding(NOTE, "Signed record of algorithmic enhancement" + earlier,
+                        what + "\nE.g. denoising, sharpening or upscaling by a model; no new content declared."))
                 elif name not in ("c2pa.created", "c2pa.opened", "c2pa.published", "c2pa.placed") and name:
                     res.findings.append(Finding(NOTE, f"Recorded edit: {name}", str(agent)))
+    if generative:
+        res.findings.append(Finding(INFO, "How to read a generative record",
+            "The record says a generative tool was used while editing, not which pixels it produced. Photoshop "
+            "2027 (28.x) adds it automatically, also for small retouches with tools such as Remove, and it stays "
+            "in the history even when the generated layer was deleted later. Compare the ingredient thumbnails "
+            "with the image and check the local-manipulation tools before calling the picture AI-generated."))
     problems = [s for s in store.get("validation_status", []) or []
                 if not str(s.get("code", "")).startswith(("claimSignature.validated", "signingCredential.trusted"))]
     hard = [s for s in problems if "mismatch" in str(s.get("code", "")) or "invalid" in str(s.get("code", "")).lower()]

@@ -9,6 +9,10 @@ used. The signal strength (mean absolute bit value) does: on 1,343 unmarked imag
 marked ones it read about 10, JPEG quality 75, halving plus JPEG 80 and a 20 % crop included (about 8 after the crop).
 A mark counts from MIN_STRENGTH.
 
+PixelSeal, Meta's later model with the same extractor design, needs its own weights: neither extractor reads the
+other's marks. Its signal on unmarked images went up to 2.8, so its entry in models.json sets min_strength 4; marked
+images read about 8-10, 5 or more after JPEG 75 or a crop.
+
 Most payloads are record identifiers that only the embedding service can resolve. Known ones are named: Jeevo puts
 one public constant in every image its generator makes. Two layouts that repeat an identifier (61 bits four times
 plus 12 check bits, 51 bits five times) are recognised by the agreement of their copies.
@@ -66,22 +70,23 @@ def detect(ev: Evidence) -> Result:
     res = Result()
     entries = extractors()
     if not entries:
-        res.findings.append(Finding(NOTE, "Video Seal extractor not installed",
-                                    "Install it with Setup ... in the toolbar (one file of 134 MB)."))
+        res.findings.append(Finding(NOTE, "Video Seal extractors not installed",
+                                    "Install them with Setup ... in the toolbar (two files of 134 MB)."))
         return res
     hits = []
     for entry in entries:
         bits, strength = read(ev, entry)
-        found = strength >= MIN_STRENGTH
+        threshold = float(entry.get("min_strength", MIN_STRENGTH))
+        found = strength >= threshold
         res.metrics[entry["id"]] = strength
         res.table.append((entry["name"], f"{'found' if found else 'not found'}   (signal strength {strength:.1f}; "
-                                         f"marks read above {MIN_STRENGTH:g})"))
+                                         f"marks read above {threshold:g})"))
         if found:
             hits.append((entry, bits, strength))
     if not hits:
         res.score = 0.05
         res.findings.append(Finding(INFO, "No Video Seal watermark",
-            "Means nothing by itself: few services embed the open Video Seal models, Meta's own Meta AI images use a "
+            "Means nothing by itself: few services embed the open Video Seal or PixelSeal models, Meta's own Meta AI images use a "
             "proprietary version, and heavy cropping or re-generation can remove the mark."))
         return res
     res.score = 0.6
@@ -97,7 +102,7 @@ def detect(ev: Evidence) -> Result:
             continue
         detail = (f"{entry['name']} reads a watermark with signal strength {strength:.1f}. The payload is usually an "
                   "identifier: only the service that embedded it can look up its record. Services listed by the C2PA "
-                  "that use Video Seal include Reconize, Immostory, Original Pictures and Jeevo. Compare with the "
+                  "that use Video Seal or PixelSeal include Reconize, Immostory, Original Pictures and Jeevo. Compare with the "
                   "Content Credentials (C2PA) tool: a watermark without a manifest means the metadata was removed "
                   "after watermarking.")
         repeated = repetition(bits)
@@ -105,5 +110,5 @@ def detect(ev: Evidence) -> Result:
             res.table.append((f"{entry['name']}: layout", f"{repeated[1]}: identifier {repeated[0]} (hex)"))
             detail += (f"\n\nThe payload repeats {repeated[1]}, identifier {repeated[0]} (hex). Original Pictures "
                        "describes layouts like this for its Video Seal binding; treat the name as a lead.")
-        res.findings.append(Finding(WARN, "Video Seal watermark found", detail))
+        res.findings.append(Finding(WARN, f"{entry.get('mark', 'Video Seal')} watermark found", detail))
     return res

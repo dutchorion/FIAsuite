@@ -18,6 +18,7 @@ FIASuite is assembled for personal and research use. Some bundled models do not 
 | C2PA Trust List and TSA Trust List (Coalition for Content Provenance and Authenticity) | CC BY 4.0 | `fiasuite/trust/C2PA-*.pem`, from github.com/c2pa-org/conformance-public, list of 26 November 2026; see `fiasuite/trust/SOURCES.md` |
 | Interim Trust List (Content Authenticity Initiative, frozen 1 January 2026) | Apache-2.0 | `fiasuite/trust/interim-*`, from github.com/contentauth/verify-site `static/trust/` |
 | Video Seal 1.0 extractor (Meta FAIR) | MIT | `models/videoseal_1_0_detector.onnx`, ONNX export of the extractor in `y_256b_img.jit` from github.com/facebookresearch/videoseal; three test images marked with its embedder in `tests/data/videoseal` |
+| PixelSeal extractor (Meta FAIR) | MIT | `models/pixelseal_detector.onnx`, ONNX export of the extractor in the PixelSeal checkpoint from the same repository; one test image marked with its embedder |
 | PDQ perceptual hash (Meta ThreatExchange) | BSD | ported to NumPy in `fiasuite/analyses/pdq.py`; two test images from its `pdq/data` folder in `tests/data/pdq` |
 | invisible-watermark (ShieldMnt) | MIT | the dwtDct decoding rule is re-implemented in `fiasuite/analyses/watermark.py`; no code or files of the library are bundled |
 | Guide example pictures | CC0 / public domain | made from Wikimedia Commons photographs, credits in `fiasuite/guide_examples/SOURCES.md` |

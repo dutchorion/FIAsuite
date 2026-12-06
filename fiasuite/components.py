@@ -93,6 +93,11 @@ COMPONENTS = [
               f"release of {RELEASE_REPO} (ONNX conversion of facebookresearch/videoseal y_256b_img)", "MIT", 128,
               "models/videoseal_1_0_detector.onnx", "github",
               sha256="7dddc35f62114d674bf3406ea6e6d2e17849d9a498d5b0b8235c8f055a7d75eb"),
+    Component("pixelseal", "PixelSeal extractor", "PixelSeal watermark check (Meta's newer open watermark, used by the "
+              "Original Pictures soft binding)",
+              f"release of {RELEASE_REPO} (ONNX conversion of the facebookresearch/videoseal PixelSeal checkpoint)", "MIT", 128,
+              "models/pixelseal_detector.onnx", "github",
+              sha256="d4f395da4e4460d6e07cbd0c533cf5e07ab9cfe0d35d9ed1e90405ec6c9a7633"),
     Component("trufor", "TruFor forgery localiser", "Heat map of spliced, cloned, inpainted and locally AI-edited regions",
               f"private release of {RELEASE_REPO} (ONNX conversion of grip-unina/TruFor)",
               "GRIP-UNINA research licence: NON-COMMERCIAL use only", 263,

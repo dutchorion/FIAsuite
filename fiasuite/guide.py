@@ -383,7 +383,14 @@ GUIDE: dict[str, dict] = {
                  "simply cancel one that is confidently right. Community Forensics and SwinV2 count equally.",
                  "B-Free, if installed, is listed for information and not counted: it excels on unprocessed "
                  "generator output in its authors' tests, but on this project's benchmark it rated 10 of 90 photographs as "
-                 "generated and did not improve the ensemble."],
+                 "generated and did not improve the ensemble.",
+                 "GPTTrace v7, an optional download (604 MB, about 3 s per image), is also listed for information "
+                 "for now. On this project's December 2026 set (275 images from 20 generators of 2025-26, 200 "
+                 "photographs) it reached AUC 0.997 and caught 94 % of the generated images with 1 % of photographs "
+                 "flagged, against 44 % for Community Forensics and 82 % for SwinV2. Its 50 % point is its authors' "
+                 "3 % false-positive point. The set holds no phone photographs, and its authors report false "
+                 "positives on some real-photo sets (27 % on MIRAGE), so it is not counted until it has been "
+                 "checked on phone pictures."],
         "options": {"Regions analysed": "Number of windows for the maps. More = finer map, proportionally slower."},
         "pitfalls": ["Measured by this program on 245 images from 16 current generators and 180 photographs: the "
                      "ensemble rated 68% of the generated images above 50% and none of the photographs. By generator: "

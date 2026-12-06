@@ -22,6 +22,7 @@ import threading
 
 import cv2
 import numpy as np
+from PIL import Image
 
 from ..core import ALERT, INFO, NOTE, WARN, Evidence, Finding, Result, app_dir, heatmap
 
@@ -179,10 +180,29 @@ def _tile_origins(length: int, size: int, count: int) -> list[int]:
     return [int(v) for v in np.linspace(0, length - size, max(count, 2))]
 
 
+def _two_view(sess, ev: Evidence, entry: dict) -> tuple[float, np.ndarray, float]:
+    """GPTTrace's served score: the short side resized and centre-cropped, plus the whole image squashed (both bicubic,
+    as its reference code), in one batch; the mean logit minus the model's offset, whose 0 is its 3 % false-positive
+    point on photographs."""
+    size, rgb = int(entry["size"]), Image.fromarray(cv2.cvtColor(ev.bgr, cv2.COLOR_BGR2RGB))
+    s = size / min(rgb.size)
+    r = rgb.resize((max(size, round(rgb.width * s)), max(size, round(rgb.height * s))), Image.BICUBIC)
+    x, y = (r.width - size) // 2, (r.height - size) // 2
+    views = [r.crop((x, y, x + size, y + size)), rgb.resize((size, size), Image.BICUBIC)]
+    mean, std = np.array(entry["mean"], np.float32), np.array(entry["std"], np.float32)
+    batch = np.stack([(np.asarray(v, np.float32) / 255 - mean) / std for v in views]).transpose(0, 3, 1, 2)
+    logits = np.asarray(_run(sess, {sess.get_inputs()[0].name: batch})[0], np.float64).reshape(-1) - entry.get("offset", 0)
+    p = 1 / (1 + np.exp(-logits))
+    score = float(1 / (1 + np.exp(-logits.mean())))
+    return score, np.array([[score]], np.float32), float(p.max())
+
+
 def classify(ev: Evidence, entry: dict, max_tiles: int = 24) -> tuple[float, np.ndarray, float]:
     """(image probability, per-tile probability grid, max tile probability)."""
     sess, size = _session(entry), int(entry["size"])
     policy = entry.get("policy", "crop")
+    if policy == "two_view":
+        return _two_view(sess, ev, entry)
     img = ev.bgr
     if min(ev.height, ev.width) < size:            # never upscale more than needed, keep aspect
         s = size / min(ev.height, ev.width)

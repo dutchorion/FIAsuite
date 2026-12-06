@@ -17,7 +17,7 @@ dependencies = [
     "pillow-heif>=1.7.0",
     "onnxruntime-directml>=1.24.4",
     "requests>=2.34.2",
-    "c2pa-python>=0.37.10",
+    "c2pa-python>=0.39.1",
 ]
 
 [project.optional-dependencies]
@@ -30,4 +30,4 @@ version = {attr = "fiasuite.__version__"}
 include = ["fiasuite", "fiasuite.*"]
 
 [tool.setuptools.package-data]
-fiasuite = ["guide_examples/*"]
+fiasuite = ["guide_examples/*", "trust/*"]

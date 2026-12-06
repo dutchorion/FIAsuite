@@ -174,9 +174,14 @@ GUIDE: dict[str, dict] = {
         "read": ["MD5, SHA-1 and SHA-256 identify this exact file. Record them when you receive evidence; any later "
                  "change to the file, however small, changes them.",
                  "The perceptual hash stays similar when the picture is resized or recompressed; Compare reports the "
-                 "distance between two images in bits out of 64."],
+                 "distance between two images in bits out of 64.",
+                 "PDQ is Meta's 256-bit perceptual hash, used by platforms and hash-sharing programmes for "
+                 "near-duplicate matching and listed as a C2PA soft binding. Copies of the same picture usually "
+                 "differ by fewer than 30 bits; unrelated pictures by about 128. A quality below 50 means the "
+                 "picture is too flat for the hash to be relied on."],
         "pitfalls": ["A matching cryptographic hash proves the file is unchanged, not that its content is authentic."],
-        "sources": [FARID_BOOK],
+        "sources": [FARID_BOOK, ("Meta ThreatExchange: PDQ hashing (algorithm and reference code)",
+                                 "https://github.com/facebook/ThreatExchange/tree/main/pdq")],
     },
     "strings": {
         "what": "Readable text found inside the binary file, filtered for forensically interesting words.",

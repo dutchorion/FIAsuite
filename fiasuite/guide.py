@@ -48,7 +48,11 @@ GUIDE: dict[str, dict] = {
                  "means parts of it were (generative fill).",
                  "'Content Credentials fail validation' means the pixels or metadata changed after signing."],
         "pitfalls": ["Most images carry no manifest, and re-saving or uploading usually strips it: absence means nothing.",
-                     "A valid signature proves who signed and that nothing changed since - not that the scene is real."],
+                     "A valid signature proves who signed and that nothing changed since - not that the scene is real.",
+                     "Photoshop 2027 (28.x) records any use of a generative tool automatically, also small retouches "
+                     "with Remove, and keeps the record when the generated layer is deleted. A generative record shows "
+                     "the tool was used, not that the picture is synthetic: check which area changed.",
+                     "Credentials kept only on a server (a link instead of a manifest) are named but not downloaded."],
         "sources": [("C2PA - Coalition for Content Provenance and Authenticity", "https://c2pa.org/"),
                     ("Content Credentials Verify (the reference web checker)", "https://contentcredentials.org/verify"),
                     ("c2pa-python, the library used here", "https://opensource.contentauthenticity.org/docs/c2pa-python/")],

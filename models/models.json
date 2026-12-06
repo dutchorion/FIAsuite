@@ -96,5 +96,27 @@
     "square": true,
     "license": "MIT",
     "source": "https://github.com/adobe/trustmark (ONNX: cai-watermark.adobe.net/watermarking/trustmark-models/decoder_P.onnx)"
+  },
+  {
+    "id": "trustmark_c",
+    "name": "Adobe TrustMark decoder C",
+    "file": "trustmark_decoder_C.onnx",
+    "kind": "trustmark",
+    "variant": "C",
+    "size": 256,
+    "square": false,
+    "license": "MIT",
+    "source": "https://github.com/adobe/trustmark (ONNX: cai-watermark.adobe.net/watermarking/trustmark-models/decoder_C.onnx)"
+  },
+  {
+    "id": "trustmark_b",
+    "name": "Adobe TrustMark decoder B",
+    "file": "trustmark_decoder_B.onnx",
+    "kind": "trustmark",
+    "variant": "B",
+    "size": 256,
+    "square": false,
+    "license": "MIT",
+    "source": "https://github.com/adobe/trustmark (ONNX: cai-watermark.adobe.net/watermarking/trustmark-models/decoder_B.onnx)"
   }
 ]

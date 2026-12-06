@@ -150,7 +150,7 @@ tool); a low score never establishes authenticity.
 | `FIASuite-slim` folder (0.4 GB) | copy it, double-click **FIASuite.exe** | the setup wizard offers to download ExifTool and the models |
 | a git clone / source zip | double-click **FIASuite.bat** | finds Python 3.12 (offers to install it with winget if it is missing), creates a private environment in the folder, installs the packages, starts the program; then the setup wizard as above |
 
-**Setup wizard.** At start-up the program checks for ExifTool, the three standard models and the two TrustMark
+**Setup wizard.** At start-up the program checks for ExifTool, the three standard models and the four TrustMark
 decoders (the optional B-Free detector is not offered by the wizard; it is created with
 `tools/convert_models.py bfree`). If something is missing
 it lists each item with its size, source and licence, and installs what you tick: files are downloaded,

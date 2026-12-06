@@ -15,6 +15,8 @@ FIASuite is assembled for personal and research use. Some bundled models do not 
 | Adobe TrustMark decoders Q and P | MIT | `models/trustmark_decoder_Q.onnx`, `models/trustmark_decoder_P.onnx`, Adobe's ONNX exports, unmodified |
 | Adobe TrustMark BCH error correction | MIT | `fiasuite/analyses/_trustmark_bch.py`, copied unchanged from github.com/adobe/trustmark |
 | C2PA soft-binding algorithm list (Coalition for Content Provenance and Authenticity) | CC BY 4.0 | identifiers and algorithm names from github.com/c2pa-org/softbinding-algorithm-list, snapshot of 18 October 2026 in `fiasuite/analyses/trustmark.py` |
+| C2PA Trust List and TSA Trust List (Coalition for Content Provenance and Authenticity) | CC BY 4.0 | `fiasuite/trust/C2PA-*.pem`, from github.com/c2pa-org/conformance-public, list of 26 November 2026; see `fiasuite/trust/SOURCES.md` |
+| Interim Trust List (Content Authenticity Initiative, frozen 1 January 2026) | Apache-2.0 | `fiasuite/trust/interim-*`, from github.com/contentauth/verify-site `static/trust/` |
 | invisible-watermark (ShieldMnt) | MIT | the dwtDct decoding rule is re-implemented in `fiasuite/analyses/watermark.py`; no code or files of the library are bundled |
 | Guide example pictures | CC0 / public domain | made from Wikimedia Commons photographs, credits in `fiasuite/guide_examples/SOURCES.md` |
 | imtriage 0.2.0 | MIT | source of the spectral-residual refinements (Wiener residual, radial flattening, peak classes, angular profile), the laundering chains and the calibration method |

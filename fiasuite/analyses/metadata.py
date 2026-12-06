@@ -310,6 +310,32 @@ def _fit_like_thumbnail(img: np.ndarray, tw: int, th: int) -> np.ndarray:
 
 # ------------------------------------------------------------------ C2PA
 
+TRUST_DIR = Path(__file__).resolve().parent.parent / "trust"      # snapshots, see trust/SOURCES.md
+TRUST_LIST_NAMES = {"official": "C2PA Trust List (official)", "interim": "Interim Trust List (frozen 1 Jan 2026)",
+                    None: "none"}
+ROUTINE_ASSERTIONS = ("c2pa.actions", "c2pa.hash", "c2pa.thumbnail", "c2pa.ingredient", "stds.exif", "c2pa.soft-binding")
+
+
+def _trust_settings(kind: str) -> dict:
+    read = lambda name: (TRUST_DIR / name).read_text(encoding="utf-8")
+    official = read("C2PA-TRUST-LIST.pem") + "\n" + read("C2PA-TSA-TRUST-LIST.pem")
+    if kind == "official":
+        return {"trust_anchors": official}
+    return {"trust_anchors": official + "\n" + read("interim-anchors.pem"), "allowed_list": read("interim-allowed.pem"),
+            "trust_config": read("interim-store.cfg")}
+
+
+def _read_c2pa(c2pa, mime: str, data: bytes, trust: str) -> dict:
+    # never contact a manifest server on our own: the user decides what leaves the machine (online tools)
+    settings = {"verify": {"remote_manifest_fetch": False, "verify_trust": True}, "trust": _trust_settings(trust)}
+    with c2pa.Reader(mime, io.BytesIO(data), context=c2pa.Context(c2pa.Settings.from_dict(settings))) as reader:
+        return json.loads(reader.json())
+
+
+def _untrusted(store: dict) -> bool:
+    return any(s.get("code") == "signingCredential.untrusted" for s in store.get("validation_status", []) or [])
+
+
 def run_c2pa(ev: Evidence) -> Result:
     res = Result()
     try:
@@ -323,10 +349,10 @@ def run_c2pa(ev: Evidence) -> Result:
     if ev.is_jpeg or ev.is_png:                    # renamed files are common; trust the signature
         mime = "image/jpeg" if ev.is_jpeg else "image/png"
     try:
-        # never contact a manifest server on our own: the user decides what leaves the machine (online tools)
-        context = c2pa.Context(c2pa.Settings.from_dict({"verify": {"remote_manifest_fetch": False}}))
-        with c2pa.Reader(mime, io.BytesIO(ev.data), context=context) as reader:
-            store = json.loads(reader.json())
+        store, trust_list = _read_c2pa(c2pa, mime, ev.data, "official"), "official"
+        if _untrusted(store):                      # the frozen interim list still counts, but is named apart
+            interim = _read_c2pa(c2pa, mime, ev.data, "interim")
+            store, trust_list = (interim, "interim") if not _untrusted(interim) else (store, None)
     except Exception as exc:
         remote = re.search(r"fetch remote manifests? from url (\S+)", str(exc))
         if remote:
@@ -351,8 +377,20 @@ def run_c2pa(ev: Evidence) -> Result:
     res.table = [("Claim generator", gen), ("Signed by", str(sig.get("issuer", ""))),
                  ("Signing time", str(sig.get("time", ""))), ("Title", str(active.get("title", ""))),
                  ("Manifests in store", str(len(store.get("manifests", {})))),
-                 ("Validation state", str(store.get("validation_state", "")))]
+                 ("Validation state", str(store.get("validation_state", ""))),
+                 ("Trust list", TRUST_LIST_NAMES[trust_list])]
     res.findings.append(Finding(INFO, "Content Credentials present", f"Generator: {gen}\nSigner: {sig.get('issuer', '?')}"))
+    if trust_list == "official":
+        res.findings.append(Finding(INFO, "Signer on the official C2PA trust list",
+            f"{sig.get('issuer', '?')} holds a certificate that chains to the C2PA Trust List."))
+    elif trust_list == "interim":
+        res.findings.append(Finding(INFO, "Signer on the frozen interim trust list",
+            f"{sig.get('issuer', '?')} chains to the Content Authenticity Initiative's interim list, frozen on "
+            "1 January 2026. Credentials signed this way remain valid; newer signers are on the official C2PA list."))
+    else:
+        res.findings.append(Finding(NOTE, "Signer not on a C2PA trust list",
+            f"Signed by {sig.get('issuer', '?')}. The signature itself can be intact, but no trust list vouches for "
+            "the certificate: anyone can sign a manifest with a certificate they made themselves."))
 
     generative = False
     for label, manifest in store.get("manifests", {}).items():
@@ -380,6 +418,21 @@ def run_c2pa(ev: Evidence) -> Result:
                         what + "\nE.g. denoising, sharpening or upscaling by a model; no new content declared."))
                 elif name not in ("c2pa.created", "c2pa.opened", "c2pa.published", "c2pa.placed") and name:
                     res.findings.append(Finding(NOTE, f"Recorded edit: {name}", str(agent)))
+        for assertion in manifest.get("assertions", []):
+            alabel = str(assertion.get("label", ""))
+            if alabel.startswith(ROUTINE_ASSERTIONS):
+                continue
+            res.table.append(("Assertion", f"{alabel}  {_short(assertion.get('data', ''), 300)}" + earlier))
+            if re.search(r"ai[-_.]?disclosure", alabel, re.I):   # C2PA 2.4; content not yet interpreted here
+                res.findings.append(Finding(NOTE, "AI disclosure assertion" + earlier,
+                                            _short(assertion.get("data", ""), 600)))
+        # C2PA 2.4: an ingredient without credentials of its own can still carry a declared source type
+        for ingredient in manifest.get("ingredients", []) or []:
+            kind = str(ingredient.get("digitalSourceType", "")).rsplit("/", 1)[-1]
+            if kind in ("trainedAlgorithmicMedia", "compositeWithTrainedAlgorithmicMedia", "compositeSynthetic"):
+                generative = True
+                res.findings.append(Finding(ALERT, "Ingredient declared as generative AI" + earlier,
+                                            f"{ingredient.get('title', '?')} ({ingredient.get('relationship', '')}): {kind}"))
     if generative:
         res.findings.append(Finding(INFO, "How to read a generative record",
             "The record says a generative tool was used while editing, not which pixels it produced. Photoshop "
@@ -387,7 +440,8 @@ def run_c2pa(ev: Evidence) -> Result:
             "in the history even when the generated layer was deleted later. Compare the ingredient thumbnails "
             "with the image and check the local-manipulation tools before calling the picture AI-generated."))
     problems = [s for s in store.get("validation_status", []) or []
-                if not str(s.get("code", "")).startswith(("claimSignature.validated", "signingCredential.trusted"))]
+                if not str(s.get("code", "")).startswith(("claimSignature.validated", "signingCredential.trusted",
+                                                          "signingCredential.untrusted"))]   # reported above
     hard = [s for s in problems if "mismatch" in str(s.get("code", "")) or "invalid" in str(s.get("code", "")).lower()]
     if hard:
         res.findings.append(Finding(ALERT, "Content Credentials fail validation",

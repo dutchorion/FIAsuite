@@ -31,6 +31,7 @@ subprocess.check_call([
     "--icon", str(ROOT / "assets" / "fiasuite.ico"),
     "--collect-all", "c2pa", "--collect-binaries", "onnxruntime", "--collect-all", "pillow_heif",
     "--add-data", f"{ROOT / 'fiasuite' / 'guide_examples'};fiasuite/guide_examples",    # pictures of the guide windows
+    "--add-data", f"{ROOT / 'fiasuite' / 'trust'};fiasuite/trust",                      # C2PA trust lists
     "--exclude-module", "sympy", "--exclude-module", "pywt", "--exclude-module", "pytest",
     "--exclude-module", "tkinter", "--exclude-module", "matplotlib",
     "--distpath", str(ROOT / "dist"), "--workpath", str(ROOT / "build"), "--specpath", str(ROOT / "build"),

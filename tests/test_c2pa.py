@@ -23,7 +23,8 @@ IPTC = "http://cv.iptc.org/newscodes/digitalsourcetype/"
 
 
 @pytest.fixture(scope="module")
-def signer():
+def pki():
+    """A test CA and a signer under it; returns (signer, CA certificate as PEM)."""
     def name(cn):
         return x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, cn),
                           x509.NameAttribute(NameOID.ORGANIZATION_NAME, "FIASuite test")])
@@ -49,7 +50,13 @@ def signer():
     pem = serialization.Encoding.PEM
     chain = leaf.public_bytes(pem) + root.public_bytes(pem)
     private = key.private_bytes(pem, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
-    return c2pa.Signer.from_info(c2pa.C2paSignerInfo(b"es256", chain, private, None))
+    return (c2pa.Signer.from_info(c2pa.C2paSignerInfo(b"es256", chain, private, None)),
+            root.public_bytes(pem).decode())
+
+
+@pytest.fixture(scope="module")
+def signer(pki):
+    return pki[0]
 
 
 @pytest.fixture(scope="module")
@@ -59,6 +66,7 @@ def photo():
 
 
 def sign(signer, data, actions, parent=None, remote=None):
+    actions = [{"action": "c2pa.created", "digitalSourceType": IPTC + "digitalCapture"}, *actions]   # c2pa-rs 0.92 rule
     b = c2pa.Builder({"claim_generator_info": [{"name": "Adobe Photoshop 28.0"}],
                       "assertions": [{"label": "c2pa.actions.v2", "data": {"actions": actions}}]})
     if parent is not None:
@@ -136,3 +144,58 @@ def test_generative_tool_names_in_metadata():
     assert metadata.AI_GENERATORS.search("Generative Expand")
     assert metadata.AI_GENERATORS.search("applied Firefly Upscaler 2")
     assert not metadata.AI_GENERATORS.search("generative grammar")
+
+
+def test_changed_pixels_fail_validation(tmp_path, signer, photo):
+    signed = bytearray(sign(signer, photo, [GENERATIVE_EDIT]))
+    signed[-200] ^= 0xFF                                  # a byte of the compressed image data, after the manifest
+    res = scan(tmp_path, bytes(signed))
+    assert "Content Credentials fail validation" in titles(res), titles(res)
+
+
+def test_signer_without_a_trust_list(tmp_path, signer, photo):
+    res = scan(tmp_path, sign(signer, photo, []))
+    assert "Signer not on a C2PA trust list" in titles(res)
+    assert dict(res.table)["Trust list"] == "none"
+
+
+@pytest.mark.parametrize("trust, title", [("official", "Signer on the official C2PA trust list"),
+                                          ("interim", "Signer on the frozen interim trust list")])
+def test_trust_list_is_named(tmp_path, monkeypatch, pki, photo, trust, title):
+    signer, ca = pki
+    real = metadata._trust_settings
+    monkeypatch.setattr(metadata, "_trust_settings",                  # the test CA stands in for a listed root
+                        lambda kind: {**real(kind), "trust_anchors": real(kind)["trust_anchors"] + "\n" + ca}
+                        if kind == trust else real(kind))
+    res = scan(tmp_path, sign(signer, photo, []))
+    assert title in titles(res)
+    assert "Signer not on a C2PA trust list" not in titles(res)
+
+
+def test_bundled_trust_lists_are_certificates():
+    for name in ("C2PA-TRUST-LIST.pem", "C2PA-TSA-TRUST-LIST.pem", "interim-anchors.pem", "interim-allowed.pem"):
+        certs = x509.load_pem_x509_certificates((metadata.TRUST_DIR / name).read_bytes())
+        assert len(certs) > 10, name
+
+
+def test_generative_ingredient_without_credentials(tmp_path, monkeypatch, photo):
+    # C2PA 2.4 field; c2pa-rs 0.92 can neither write nor surface it yet, so the store is given as the SDK would read it
+    store = {"active_manifest": "m", "validation_status": [], "manifests": {"m": {
+        "claim_generator_info": [{"name": "Editor"}], "signature_info": {"issuer": "Test"}, "assertions": [],
+        "ingredients": [{"title": "sky.png", "relationship": "componentOf",
+                         "digitalSourceType": IPTC + "trainedAlgorithmicMedia"}]}}}
+    monkeypatch.setattr(metadata, "_read_c2pa", lambda *a: store)
+    res = scan(tmp_path, photo)
+    assert "Ingredient declared as generative AI" in titles(res), titles(res)
+    assert "How to read a generative record" in titles(res)
+
+
+def test_ai_disclosure_assertion_is_shown(tmp_path, signer, photo):
+    b = c2pa.Builder({"claim_generator_info": [{"name": "Editor"}], "assertions": [
+        {"label": "c2pa.actions.v2", "data": {"actions": [{"action": "c2pa.created",
+                                                             "digitalSourceType": IPTC + "digitalCapture"}]}},
+        {"label": "c2pa.ai-disclosure", "data": {"level": "minor"}}]})
+    out = io.BytesIO()
+    b.sign(signer, "image/jpeg", io.BytesIO(photo), out)
+    res = scan(tmp_path, out.getvalue())
+    assert "AI disclosure assertion" in titles(res), titles(res)

@@ -220,6 +220,12 @@ CASES: dict[str, list[tuple[str, str, str | None]]] = {
         ("Watermarked, metadata stripped", "A TrustMark identifier but no manifest: the file was re-saved or uploaded "
          "after watermarking. Ask the issuer to look the identifier up.", None),
         ("No watermark", "By far the most common case. It says nothing.", None)],
+    "videoseal": [
+        ("Jeevo constant", "The payload matches the constant Jeevo puts in every image it generates: the picture, or "
+         "its source, came from that generator, even when the metadata says otherwise.", None),
+        ("Unknown payload", "A Video Seal mark with an identifier: some service watermarked the file. Check the C2PA "
+         "tool for a manifest and the soft-binding list for services that use Video Seal.", None),
+        ("No watermark", "The usual case. It says nothing, also not about Meta AI, whose watermark is proprietary.", None)],
     "jpeg": [
         ("Camera file", "Baseline JPEG, the manufacturer's own quantization tables, 4:2:2 or 4:2:0 subsampling, an Exif "
          "segment, often a Multi-Picture segment with a preview after the main image.", None),

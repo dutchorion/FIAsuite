@@ -118,5 +118,14 @@
     "square": false,
     "license": "MIT",
     "source": "https://github.com/adobe/trustmark (ONNX: cai-watermark.adobe.net/watermarking/trustmark-models/decoder_B.onnx)"
+  },
+  {
+    "id": "videoseal",
+    "name": "Video Seal 1.0 extractor",
+    "file": "videoseal_1_0_detector.onnx",
+    "kind": "videoseal",
+    "size": 256,
+    "license": "MIT",
+    "source": "https://github.com/facebookresearch/videoseal (ONNX conversion of y_256b_img.jit)"
   }
 ]

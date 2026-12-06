@@ -41,8 +41,8 @@ def summarize(results: dict[str, Result]) -> dict[str, AxisVerdict]:
         weight = tool.weight if tool else 1.2
         out[axis].tools_run += 1
         flagged = [f for f in res.findings if SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER[NOTE]]
-        # declared AI generation in metadata / C2PA answers the AI question, not only the provenance one
-        if tool_id in ("metadata", "c2pa"):
+        # declared AI generation in metadata / C2PA, or a generator's own watermark, answers the AI question, not only the provenance one
+        if tool_id in ("metadata", "c2pa", "videoseal"):
             ai_hits = [f for f in flagged if f.severity in (WARN, ALERT) and _AI_WORDS.search(f.title)]
             if ai_hits:
                 clean["ai"] *= 1 - 0.97

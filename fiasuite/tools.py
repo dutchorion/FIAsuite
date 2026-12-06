@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from .analyses import (ai, clone, compression, computational, geometry, interpolation, jpegstruct, metadata, noise, prnu,
-                       spectral, trustmark, visual, watermark)
+                       spectral, trustmark, videoseal, visual, watermark)
 
 
 @dataclass
@@ -52,6 +52,9 @@ TOOLS: list[Tool] = [
          "Decodes Adobe TrustMark, the open invisible watermark the C2PA lists for durable Content Credentials: an "
          "identifier in the pixels by which a file's credentials can be looked up after its metadata was stripped.",
          auto=True, axis="provenance", weight=0.8),
+    Tool("videoseal", "Video Seal watermark", "File & provenance", videoseal.detect,
+         "Detects Meta's open Video Seal watermark, which several C2PA soft bindings use, and names known payloads such "
+         "as the constant the Jeevo generator puts in every AI image it makes.", auto=True, axis="provenance", weight=0.8),
     Tool("jpeg", "JPEG structure", "File & provenance", jpegstruct.run,
          "Marker map, quantization tables with quality estimate, subsampling, application segments and trailing data.",
          auto=True, axis="provenance", weight=0.6),

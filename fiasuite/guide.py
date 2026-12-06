@@ -143,6 +143,33 @@ GUIDE: dict[str, dict] = {
                      "https://contentauthenticity.org/blog/digital-watermarking-interoperable-durable-content-credentials"),
                     ("C2PA soft-binding algorithm list", "https://github.com/c2pa-org/softbinding-algorithm-list")],
     },
+    "videoseal": {
+        "what": "Detects Video Seal, Meta's open invisible watermark (MIT licence). Several C2PA soft bindings build on "
+                "it (Reconize, Immostory, Original Pictures, Jeevo), so it is the second open route to durable Content "
+                "Credentials besides TrustMark. The mark carries 256 bits and survives re-saving, JPEG compression, "
+                "resizing and moderate cropping.",
+        "read": ["Signal strength is the extractor's average confidence per bit: marked images read about 8-11, "
+                 "unmarked ones at most 1.5 (1,343 images measured). A mark counts from 3.",
+                 "Known payloads are named. Jeevo embeds one public constant in every image its generator makes; a "
+                 "match is reported as an AI generator's watermark and counts towards the AI verdict.",
+                 "Other payloads are shown in hex. They are usually record identifiers that only the embedding service "
+                 "can resolve. A payload that repeats an identifier (61 bits four times, or 51 bits five times) is "
+                 "flagged as such.",
+                 "A watermark together with a missing or invalid C2PA manifest means the metadata was removed or the "
+                 "file was changed after watermarking."],
+        "pitfalls": ["Absence means nothing: few services embed the open models, and Meta's own Meta AI images carry a "
+                     "proprietary version this extractor does not read.",
+                     "The extractor's own 'detection' output does not separate marked from unmarked images in the 1.0 "
+                     "release; FIASuite ignores it and uses the signal strength.",
+                     "PixelSeal, Meta's newer model, needs its own extractor; a PixelSeal mark may read as no "
+                     "watermark here.",
+                     "A watermark says the file passed through software that embeds it. Except for a known generator's "
+                     "constant, it says nothing about whether the scene is real."],
+        "sources": [("Meta FAIR Video Seal (code, models, MIT licence)", "https://github.com/facebookresearch/videoseal"),
+                    ("P. Fernandez et al., Video Seal: Open and Efficient Video Watermarking (2024)",
+                     "https://arxiv.org/abs/2412.09492"),
+                    ("C2PA soft-binding algorithm list", "https://github.com/c2pa-org/softbinding-algorithm-list")],
+    },
     "jpeg": {
         "what": "The internal structure of the JPEG container: marker sequence, quantization tables, chroma "
                 "subsampling, application segments, and any bytes after the end of the image.",

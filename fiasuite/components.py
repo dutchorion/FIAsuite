@@ -88,6 +88,11 @@ COMPONENTS = [
               "models/trustmark_decoder_B.onnx", "url",
               url="https://cai-watermark.adobe.net/watermarking/trustmark-models/decoder_B.onnx",
               sha256="d0e25bb6925f1b92c321996cf4ec4961f38de711099b9a289000db4fcd51aa8d"),
+    Component("videoseal", "Video Seal extractor", "Video Seal watermark check (Meta's open watermark, used by several "
+              "C2PA soft bindings and by the Jeevo image generator)",
+              f"release of {RELEASE_REPO} (ONNX conversion of facebookresearch/videoseal y_256b_img)", "MIT", 128,
+              "models/videoseal_1_0_detector.onnx", "github",
+              sha256="7dddc35f62114d674bf3406ea6e6d2e17849d9a498d5b0b8235c8f055a7d75eb"),
     Component("trufor", "TruFor forgery localiser", "Heat map of spliced, cloned, inpainted and locally AI-edited regions",
               f"private release of {RELEASE_REPO} (ONNX conversion of grip-unina/TruFor)",
               "GRIP-UNINA research licence: NON-COMMERCIAL use only", 263,

@@ -11,7 +11,7 @@ from tests import synth
 
 DATA = Path(__file__).parent / "data" / "trustmark"
 INSTALLED = {e["variant"] for e in trustmark.decoders()}
-needs_decoders = pytest.mark.skipif(INSTALLED != {"Q", "P"}, reason="TrustMark decoders not installed")
+needs_decoders = pytest.mark.skipif(INSTALLED != {"Q", "P", "C", "B"}, reason="TrustMark decoders not installed")
 
 
 @pytest.fixture(autouse=True)
@@ -46,13 +46,16 @@ def test_text_reading_only_for_words():
 
 
 @needs_decoders
-@pytest.mark.parametrize("name, variant, text", [("q_text.jpg", "Q", "FIASuite"), ("p_text.png", "P", "Adobe P")])
+@pytest.mark.parametrize("name, variant, text", [("q_text.jpg", "Q", "FIASuite"), ("p_text.png", "P", "Adobe P"),
+                                                  ("c_text.jpg", "C", "Adobe C"), ("b_text.jpg", "B", "Adobe B")])
 def test_marks_from_the_reference_encoder_are_found(name, variant, text):
     res = trustmark.detect(Evidence(str(DATA / name)))
     assert res.findings[0].title == "Content Credentials watermark (TrustMark) found"
     table = dict(res.table)
     assert f"as text: '{text}'" in table[f"Variant {variant}: payload"]
     assert res.metrics[f"trustmark_{variant.lower()}"] >= trustmark.MIN_STRENGTH
+    found = [k for k in table if k.endswith(": payload")]
+    assert found == [f"Variant {variant}: payload"]                     # the other variants do not read it
 
 
 @needs_decoders

@@ -114,8 +114,9 @@ GUIDE: dict[str, dict] = {
                 "binding': an identifier hidden in the pixels. Unlike a C2PA manifest it survives metadata stripping, "
                 "re-saving and moderate JPEG compression, so a file's Content Credentials can be looked up again by it "
                 "('durable Content Credentials').",
-        "read": ["Both published decoders run: variant Q (the default) and P (low visibility). Variants are not "
-                 "interchangeable; a mark is reported by the decoder that matches it.",
+        "read": ["All four published decoders run: variant Q (the default), P (low visibility), C (compact) and B "
+                 "(close to Q). Variants are not interchangeable; a mark is reported by the decoder that matches it. "
+                 "The C2PA list also names a variant F, whose decoder Adobe has not published.",
                  "A mark counts only when its error correction is valid AND the decoder's signal is strong. Signal "
                  "strength is the network's average confidence per bit: marked images read about 5-9, unmarked ones "
                  "below about 2.",

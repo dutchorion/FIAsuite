@@ -18,6 +18,8 @@ cover = cover.resize((480, cover.height * 480 // cover.width))
 E = TrustMark.Encoding
 for name, variant, encoding, mode, payload in [("q_text", "Q", E.BCH_5, "text", "FIASuite"),
                                                ("p_text", "P", E.BCH_5, "text", "Adobe P"),
+                                               ("c_text", "C", E.BCH_5, "text", "Adobe C"),
+                                               ("b_text", "B", E.BCH_5, "text", "Adobe B"),
                                                ("q_signpost", "Q", E.BCH_SUPER, "binary", "0" * 39 + "1")]:
     tm = TrustMark(verbose=False, model_type=variant, encoding_type=encoding, loadRemover=False)
     # P is the low-visibility variant: even Adobe's decoder misses it in a JPEG this small, so it stays lossless

@@ -2,15 +2,18 @@
 an identifier in the pixels that survives metadata stripping, by which the file's Content Credentials can be
 looked up again ('durable Content Credentials').
 
-The decoder networks are Adobe's own ONNX exports; variants are not interchangeable, so both published ones run
-(Q, the default, and P, the low-visibility one, which always reads the centre square). A decoder returns 100
+The decoder networks are Adobe's own ONNX exports; variants are not interchangeable, so all four published ones run
+(Q, the default; P, the low-visibility one, which always reads the centre square; C, the compact ResNet-18 one; and
+B, close to Q). The C2PA list also names a variant F, whose decoder is not public. A decoder returns 100
 values; their signs are the bits. The last two bits name the error-correction schema, the rest is payload plus
 BCH check bits, verified with Adobe's BCH code (_trustmark_bch.py).
 
 Adobe's reference decoder accepts any bit pattern the error correction can repair. On 202 unmarked images that
 produced 14 false 'watermark found' results, all in the weak BCH_3 / BCH_4 schemas. The decoder's signal strength
 (mean absolute output) separated them cleanly: at most 2.1 on unmarked images, at least 5.2 on marked ones, JPEG
-quality 85 included. A mark therefore counts only with valid error correction AND a strength of MIN_STRENGTH.
+quality 85 included. Variants C and B behave the same way: on 389 unmarked images at most 1.0 (C) and 1.3 (B),
+marks at least 6.5 and 7.8, JPEG quality 75 included. A mark therefore counts only with valid error correction AND
+a strength of MIN_STRENGTH.
 """
 from __future__ import annotations
 
@@ -108,7 +111,7 @@ def detect(ev: Evidence) -> Result:
     entries = decoders()
     if not entries:
         res.findings.append(Finding(NOTE, "TrustMark decoders not installed",
-                                    "Install them with Setup ... in the toolbar (two files of 47 MB)."))
+                                    "Install them with Setup ... in the toolbar (four files of 22 to 47 MB)."))
         return res
     hits = []
     for entry in entries:

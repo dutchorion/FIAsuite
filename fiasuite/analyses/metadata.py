@@ -16,6 +16,7 @@ import numpy as np
 
 from .. import core
 from ..core import ALERT, INFO, NOTE, WARN, Evidence, Finding, Result
+from .pdq import pdq_hash
 
 # unmistakable anywhere, including captions and keywords
 AI_GENERATORS = re.compile(
@@ -466,6 +467,13 @@ def run_hashes(ev: Evidence) -> Result:
                  ("Pixels", f"{ev.width} x {ev.height}"),
                  *[(k.upper(), v) for k, v in ev.hashes.items()],
                  ("Perceptual hash (pHash)", f"{ev.phash:016x}")]
+    try:
+        value, quality = pdq_hash(ev.data)
+        res.table.append(("PDQ hash (256 bits)", value))
+        res.table.append(("PDQ quality", f"{quality} / 100" + ("  (featureless picture: hash unreliable)"
+                                                                 if quality < 50 else "")))
+    except Exception as exc:                       # formats Pillow cannot open
+        res.table.append(("PDQ hash (256 bits)", f"not computed: {exc}"[:200]))
     return res
 
 

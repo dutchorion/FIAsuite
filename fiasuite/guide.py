@@ -380,17 +380,21 @@ GUIDE: dict[str, dict] = {
                  "The maps show which regions look generated: one hot region in a cold image suggests a local AI edit "
                  "(inpainting, generative fill, face swap).",
                  "The ensemble is the mean of the detectors' log-odds, so one network that is confidently wrong cannot "
-                 "simply cancel one that is confidently right. Community Forensics and SwinV2 count equally.",
+                 "simply cancel one that is confidently right. Community Forensics and SwinV2 count once each; GPTTrace v7, "
+                 "if installed, counts twice.",
                  "B-Free, if installed, is listed for information and not counted: it excels on unprocessed "
                  "generator output in its authors' tests, but on this project's benchmark it rated 10 of 90 photographs as "
                  "generated and did not improve the ensemble.",
-                 "GPTTrace v7, an optional download (604 MB, about 3 s per image), is also listed for information "
-                 "for now. On this project's December 2026 set (275 images from 20 generators of 2025-26, 200 "
+                 "GPTTrace v7, an optional download (604 MB, about 3 s per image), counts double in "
+                 "the ensemble. On this project's December 2026 set (275 images from 20 generators of 2025-26, 200 "
                  "photographs) it reached AUC 0.997 and caught 94 % of the generated images with 1 % of photographs "
                  "flagged, against 44 % for Community Forensics and 82 % for SwinV2. Its 50 % point is its authors' "
-                 "3 % false-positive point. The set holds no phone photographs, and its authors report false "
-                 "positives on some real-photo sets (27 % on MIRAGE), so it is not counted until it has been "
-                 "checked on phone pictures."],
+                 "3 % false-positive point. On 525 iPhone 15 Pro photographs (ProRAW with HDR, portrait and night "
+                 "shots) it rated 2 above 50 % and none above 65 %, against 16 for Community Forensics and 15 for "
+                 "SwinV2; resized to 2048 px and saved as JPEG 80, 9 rose above 50 %, still none above 65 %. "
+                 "Counted twice, it raised the ensemble from 201 to 219 of the 275 generated images and cut the "
+                 "phone photographs above 50 % from 10 to 2. Its authors report false positives on some other "
+                 "real-photo sets (27 % on MIRAGE), so a GPTTrace score just above 50 % alone is weak evidence."],
         "options": {"Regions analysed": "Number of windows for the maps. More = finer map, proportionally slower."},
         "pitfalls": ["Measured by this program on 245 images from 16 current generators and 180 photographs: the "
                      "ensemble rated 68% of the generated images above 50% and none of the photographs. By generator: "

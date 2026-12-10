@@ -95,7 +95,7 @@
     ],
     "license": "CC BY-SA 4.0 (weights only; redistributed unchanged with attribution)",
     "source": "https://huggingface.co/nakas/gpttrace-img-v7 (onnx/model_fp16w.onnx)",
-    "weight": 0
+    "weight": 2
   },
   {
     "id": "trustmark_q",

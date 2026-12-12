@@ -70,7 +70,7 @@ def test_community_forensics_flags_generated_samples():
 
 class _FakeSession:
     class _Input:
-        name, type = "x", "tensor(float)"
+        name, type, shape = "x", "tensor(float)", ["batch", 3, 8, 8]
 
     def __init__(self, transform):
         self.transform = transform
@@ -103,6 +103,51 @@ def test_gpu_selfcheck_rejects_a_crawling_gpu(monkeypatch):
     monkeypatch.setattr(time, "perf_counter", lambda: next(ticks))
     cpu, gpu = _FakeSession(lambda v: v), _FakeSession(lambda v: v)
     assert "needed 29 s" in ai.gpu_mismatch(gpu, cpu, ENTRY)
+
+
+def test_gpu_selfcheck_feeds_the_batch_the_model_takes():
+    """GPTTrace v7 takes exactly two images. A batch of one raised on DirectML, and the next model then crashed the
+    process on the GPU."""
+    class _Pairs(_FakeSession):
+        class _Input:
+            name, type, shape = "x", "tensor(float)", [2, 3, 8, 8]
+
+        def run(self, names, feed):
+            assert feed["x"].shape == (2, 3, 8, 8)
+            return super().run(names, feed)
+
+    assert ai.gpu_mismatch(_Pairs(lambda v: v), _Pairs(lambda v: v), ENTRY) is None
+
+
+@pytest.mark.parametrize("outcome", ["differs", "raises"])
+def test_a_rejected_gpu_session_is_never_released(monkeypatch, outcome):
+    """Releasing a DirectML session crashed the process at the next GPU run of any other model."""
+    import gc
+    import weakref
+
+    import onnxruntime as ort
+    made = []
+
+    def open_gpu(*_args, **_kwargs):
+        sess = _FakeSession(lambda v: v * 0.2 if outcome == "differs" else 1 / 0)
+        made.append(weakref.ref(sess))
+        return sess
+
+    cpu = _FakeSession(lambda v: v)
+    monkeypatch.setattr(ai, "use_gpu", lambda: True)
+    monkeypatch.setattr(ai, "_cpu_session", lambda entry: cpu)
+    monkeypatch.setattr(ort, "InferenceSession", open_gpu)
+    for name in ("_sessions", "gpu_problems"):
+        monkeypatch.setattr(ai, name, {})
+    assert ai._session(ENTRY | {"file": "fake.onnx"}) is cpu and "fake" in ai.gpu_problems
+    gc.collect()
+    assert made[0]() is not None
+
+
+@pytest.mark.skipif("gpttrace" not in REGISTRY, reason="GPTTrace v7 not installed")
+def test_gpu_selfcheck_runs_gpttrace():
+    sess = ai._session(REGISTRY["gpttrace"])                  # the CPU session stands in for the GPU's
+    assert ai.gpu_mismatch(sess, sess, REGISTRY["gpttrace"]) is None
 
 
 @pytest.mark.skipif("gpttrace" not in REGISTRY, reason="GPTTrace v7 not installed")

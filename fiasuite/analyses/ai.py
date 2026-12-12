@@ -27,6 +27,8 @@ from PIL import Image
 from ..core import ALERT, INFO, NOTE, WARN, Evidence, Finding, Result, app_dir, heatmap
 
 _sessions: dict[str, object] = {}
+_gpu_sessions: list = []       # every GPU session made, also the rejected ones: releasing a DirectML session
+                               # crashes the process at the next GPU run of another model (onnxruntime 1.24.4)
 _lock = threading.Lock()
 # Neural models run strictly one at a time. Several at once starve the machine, and on an integrated GPU
 # that also drives the display they trip the Windows GPU watchdog (driver reset, frozen desktop).
@@ -108,7 +110,8 @@ def gpu_mismatch(gpu_sess, cpu_sess, entry: dict) -> str | None:
     meta = cpu_sess.get_inputs()[0]
     rng = np.random.default_rng(0)
     size = int(entry["size"])
-    x = rng.random((1, 3, size, size), dtype=np.float32)
+    batch = meta.shape[0] if isinstance(meta.shape[0], int) else 1      # GPTTrace v7 takes exactly two
+    x = rng.random((batch, 3, size, size), dtype=np.float32)
     x = x.astype(np.float16) if "float16" in meta.type else x
     t = time.perf_counter()
     expected = _run(cpu_sess, {meta.name: x})
@@ -141,6 +144,7 @@ def _session(entry: dict):
                 try:
                     candidate = ort.InferenceSession(str(models_dir() / entry["file"]), opts,
                                                      providers=["DmlExecutionProvider", "CPUExecutionProvider"])
+                    _gpu_sessions.append(candidate)
                     problem = gpu_mismatch(candidate, sess, entry)
                 except Exception as exc:
                     candidate, problem = None, f"the GPU could not run the model ({str(exc)[:120]})"

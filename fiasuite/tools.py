@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable
 
-from .analyses import (ai, clone, compression, computational, geometry, interpolation, jpegstruct, metadata, noise, prnu,
-                       spectral, trustmark, videoseal, visual, watermark)
+from .analyses import (ai, clone, compression, computational, generative, geometry, interpolation, jpegstruct, metadata, noise,
+                       prnu, spectral, trustmark, videoseal, visual, watermark)
 
 
 @dataclass
@@ -41,6 +41,9 @@ TOOLS: list[Tool] = [
     Tool("metadata", "Metadata (ExifTool)", "File & provenance", metadata.run_metadata,
          "Full ExifTool dump with consistency rules: AI-generator tags, editing software, XMP history and document "
          "ancestors, date conflicts, missing MakerNotes, size mismatches.", auto=True, axis="provenance"),
+    Tool("ailabel", "Generative AI", "File & provenance", generative.run,
+         "Whether the file's metadata says generative AI was used, which tags say so, and where the image will be labelled as "
+         "AI: Instagram, TikTok, LinkedIn and others. The pixels are not examined.", auto=True, axis="ai"),
     Tool("c2pa", "Content Credentials (C2PA)", "File & provenance", metadata.run_c2pa,
          "Reads and cryptographically validates the C2PA manifest: who signed the file, with which tool, and whether "
          "generative AI was declared.", auto=True, axis="provenance"),

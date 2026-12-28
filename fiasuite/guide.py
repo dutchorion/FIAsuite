@@ -42,6 +42,41 @@ GUIDE: dict[str, dict] = {
                     ("IPTC Digital Source Type vocabulary (AI declarations)", "https://cv.iptc.org/newscodes/digitalsourcetype/"),
                     FARID_BOOK],
     },
+    "ailabel": {
+        "what": "Shows whether generative AI was involved, from the metadata: red when the file says so for certain, orange when "
+                "something might point to it. Under it, whether platforms and verifiers will label the image as AI. Since August "
+                "2026 Adobe adds a signed C2PA record to every file with a generative AI step (Photoshop 27.x and 28.0, "
+                "Lightroom); it cannot be switched off.",
+        "read": ["Red is conclusive evidence of generative AI (a signed AI record, the IPTC field, a generator named in the file, "
+                 "Camera Raw's Firefly fill), orange a possible sign (the untitled PNG Photoshop's generative Remove leaves, a "
+                 "record kept online).",
+                 "SynthID and Sightengine open in your browser: upload the image there to check its pixels, which the metadata "
+                 "cannot show.",
+                 "'Required by Adobe' means the record carries com.adobe.app.enforced: the Content Credentials setting in "
+                 "Photoshop does not remove it.",
+                 "'AI metadata in the file' lists the exact tags behind the verdict: the tag's name, its full value, what it means, "
+                 "and which platforms act on it (red: shows or likely, orange: possible).",
+                 "'Steps in the file' come from the signed record, Camera Raw's settings and Photoshop's history log; red and "
+                 "orange ones point to generative AI, whether platforms read them or not.",
+                 "A signed record without AI is good news: LinkedIn and Behance show the CR icon and say no AI was used."],
+        "pitfalls": ["Finding nothing proves nothing: metadata is easily removed. The tool then does not count in the verdict.",
+                     "Platforms read the file you upload and change their rules often; each line has a source, and the page says "
+                     "when the rules were last checked.",
+                     "Meta says it reads C2PA, but tests in March 2026 saw Instagram act only on the XMP field, and in Nov-Dec "
+                     "2026 it labelled neither a Lightroom generative Remove nor a Photoshop Generative Fill.",
+                     "Pixel detectors (Hive, Sightengine, AI or Not) and invisible watermarks (Google's SynthID, TikTok's, "
+                     "Meta's) are not predicted from metadata.",
+                     "Photoshop can leave only the address of a record that Adobe keeps online. FIAsuite reads it when you press "
+                     "the button, and only from Adobe (cai-manifests.adobe.com); the image is not sent. Platforms see such a "
+                     "record only if they follow the address."],
+        "sources": [("Adobe: AI content labelling FAQ",
+                     "https://helpx.adobe.com/creative-cloud/apps/generative-ai/ai-content-labeling-faq.html"),
+                    ("IPTC: AI disclosure on social media (2026)",
+                     "https://iptc.org/news/ai-disclosure-on-social-media-a-work-in-progress/"),
+                    ("IPTC digital source types", "https://cv.iptc.org/newscodes/digitalsourcetype/"),
+                    ("C2PA specification 2.2",
+                     "https://spec.c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html")],
+    },
     "c2pa": {
         "what": "Reads the C2PA manifest (Content Credentials) embedded in the file and validates its cryptographic "
                 "signature locally.",

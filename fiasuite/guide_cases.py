@@ -198,6 +198,15 @@ CASES: dict[str, list[tuple[str, str, str | None]]] = {
          "IPTC DigitalSourceType 'trainedAlgorithmicMedia', or a credit such as 'Made with Google AI'. Red finding.", None),
         ("Screenshot", "PNG without camera data, often with the operating system as software and screen-sized dimensions. "
          "The content may be anything; pixel-level tools then examine the screenshot, not the original.", None)],
+    "ailabel": [
+        ("Generative Fill or Remove in Photoshop", "Red: a signed AI record, 'Required by Adobe', and the Firefly tool and model. "
+         "LinkedIn and Behance will show it, TikTok likely.", None),
+        ("Generative Remove in Camera Raw", "Red, but no label expected: only Camera Raw's own settings name Firefly, and no "
+         "platform reads those.", None),
+        ("Record kept online", "Orange until the record is read from Adobe; red when it names generative AI.", None),
+        ("Untitled PNG in the record", "Orange: Photoshop's generative Remove can leave only this trace, but switching Content "
+         "Credentials on after editing leaves the same.", None),
+        ("Ordinary photo", "No sign of generative AI in the metadata. That is not proof: check the pixels too.", None)],
     "c2pa": [
         ("Signed by a camera", "Claim generator is the camera firmware (Leica, Sony, Nikon, Google Pixel), action "
          "'c2pa.created' with a digital source type of digitalCapture, signature valid: strong evidence of a camera original.", None),

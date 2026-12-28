@@ -19,11 +19,12 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDia
                                QVBoxLayout, QWidget)
 
 from .. import APP_NAME, __version__, components
-from ..analyses import geometry, online
+from ..analyses import generative, geometry, online
 from ..core import IMAGE_EXTS, SEVERITY_ORDER, Evidence, Result, app_dir
 from ..tools import TOOLS, Tool, defaults
 from ..verdict import headline, summarize
 from . import theme
+from .ailabel_page import SYNTHID_URL, AiLabelPage
 from .metadata_page import MetadataPage
 from .viewer import ImageView, to_pixmap
 from .worker import Job, Signals
@@ -31,9 +32,6 @@ from .wrap import WrapDelegate
 
 REVERSE_SEARCH = {"Google Lens": "https://lens.google.com/", "TinEye": "https://tineye.com/",
                   "Bing Visual Search": "https://www.bing.com/visualsearch", "Yandex Images": "https://yandex.com/images/"}
-
-# Google's SynthID Detector: watermarks of Google, OpenAI, NVIDIA and Kakao tools. A web page with no API.
-SYNTHID_URL = "https://synthid.com/"
 
 ONLINE_TOOLS = [Tool(f"online:{name}", f"{name} (online)", "Online services", fn,
                      f"{about} Nothing is sent until you press the button; the API key is set under Settings.",
@@ -520,6 +518,9 @@ class MainWindow(QMainWindow):
         self.metadata_page = MetadataPage()
         self.metadata_page.tool_requested.connect(self.select_tool)
         self.stack.addWidget(self.metadata_page)
+        self.ailabel_page = AiLabelPage()
+        self.ailabel_page.online_requested.connect(self._read_online_record)
+        self.stack.addWidget(self.ailabel_page)
         self.setCentralWidget(self.stack)
 
     def _build_details(self):
@@ -773,8 +774,8 @@ class MainWindow(QMainWindow):
             self.table.setRowCount(0)
             return
         self.current = next(t for t in ALL_TOOLS if t.id == tool_id)
-        self.stack.setCurrentIndex(1)                # the metadata tool switches to its own page once it has a result
-        self.table_host.setVisible(tool_id != "metadata")
+        self.stack.setCurrentIndex(1)                # two tools switch to a page of their own once they have a result
+        self.table_host.setVisible(tool_id not in ("metadata", "ailabel"))
         self.tool_title.setText(self.current.title)
         self.guide_button.show()
         self.tool_help.setText(self.current.help)
@@ -935,6 +936,10 @@ class MainWindow(QMainWindow):
         if tool.id == "metadata":                    # its page shows every tag, so the table beside it stays hidden
             self.metadata_page.show_result(self.ev, self.results)
             self.stack.setCurrentWidget(self.metadata_page)
+        elif tool.id == "ailabel" and "ailabel" in self.ev.cache:
+            self.ailabel_page.show_result(self.ev.cache["ailabel"], generative.address(self.ev.cache["meta_tags"]),
+                                          self.ev.cache.get("ai_online"))
+            self.stack.setCurrentWidget(self.ailabel_page)
 
         parts = []
         if res.score is not None:
@@ -963,6 +968,10 @@ class MainWindow(QMainWindow):
         self.table.setColumnWidth(0, min(self.table.columnWidth(0), 210, int(self.table.viewport().width() * 0.45)))
         self.table.resizeRowsToContents()          # wrapped cells: rows as tall as their text
         self._filter_table()
+
+    def _read_online_record(self):
+        self.ev.cache["ai_online_asked"] = True
+        self.run_tool(self.current)
 
     def _filter_table(self):
         """Hide the rows that do not contain the search text, in either column."""

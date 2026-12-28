@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
+from .ailabel import ai_tags
 from .camera_menus import MENUS
 from .core import ALERT, INFO, WARN, Finding, Result
 
@@ -649,8 +650,9 @@ _RAW_TYPES = {"CR2", "CR3", "CRW", "NEF", "NRW", "ARW", "SR2", "SRF", "RAF", "OR
               "MEF", "MOS", "X3F", "SRW", "GPR"}
 _KINDS = {"JPEG": "jpeg", "WEBP": "jpeg", "HEIC": "heic", "HEIF": "heic", "AVIF": "heic", "TIFF": "tiff", "BTF": "tiff", "PSD": "psd",
           "PSB": "psd", "PNG": "png"}
-FLAG_TOOLS = {"metadata": "Metadata", "c2pa": "Content Credentials (C2PA)", "computational": "Computational photography",
-              "jpeg": "JPEG structure", "thumbnail": "Embedded thumbnail", "hashes": "Hashes", "strings": "Strings"}
+FLAG_TOOLS = {"metadata": "Metadata", "ailabel": "Generative AI", "c2pa": "Content Credentials (C2PA)",
+              "computational": "Computational photography", "jpeg": "JPEG structure", "thumbnail": "Embedded thumbnail",
+              "hashes": "Hashes", "strings": "Strings"}
 # the colour of a finding by the start of its title, or a part of it where that starts with a number; the rest go by severity
 _COLOURS = {
     "metadata": {
@@ -661,6 +663,7 @@ _COLOURS = {
         "Capture timestamps disagree": ORANGE, "No camera metadata": ORANGE,
         "Generator-typical dimensions": ORANGE, "MakerNotes missing": ORANGE, "Pixel dimensions differ from EXIF": ORANGE,
         "ExifTool structural warning": ORANGE},
+    "ailabel": {"Generative AI: ": ""},                    # its headline: the findings under it say what it is about
     "c2pa": {
         "Signed record of generative-AI editing": RED, "Signed declaration: created by generative AI": RED, "Recorded edit:": RED,
         "Content Credentials fail validation": RED, "Validation remarks": ORANGE, "C2PA data could not be read": ORANGE,
@@ -775,11 +778,13 @@ def flags(tags: list[Tag], results: dict[str, Result]) -> Flags:
     found: dict[str, list[Finding]] = {tool: [] for tool in FLAG_TOOLS}
     out = Flags([], [], {})
 
+    def mark(key: tuple[str, str, str], colour: str):
+        out.marks[key] = RED if RED in (colour, out.marks.get(key)) else ORANGE
+
     def add(tool: str, colour: str, f: Finding):
         found[tool].append(Finding(colour, f.title, f.detail))
         for t in _about(f.title, tags):
-            key = (t.g1, t.name, t.val)
-            out.marks[key] = RED if RED in (colour, out.marks.get(key)) else ORANGE
+            mark((t.g1, t.name, t.val), colour)
 
     said = notices(tags)
     for n in said:
@@ -796,5 +801,8 @@ def flags(tags: list[Tag], results: dict[str, Result]) -> Flags:
                 add(tool, colour, f)
             elif tool == "metadata" and f.severity != INFO:
                 out.other.append(f)
+    for row in [r for g in ai_tags(tags)["groups"] for r in g["rows"]] if "ailabel" in results else ():
+        for key in row.get("refs", ()):
+            mark(key, row["level"])
     out.sections = [(FLAG_TOOLS[tool], items) for tool, items in found.items() if items]
     return out

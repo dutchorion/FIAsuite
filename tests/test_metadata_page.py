@@ -9,13 +9,13 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QFrame
 
 from fiasuite import metaview
-from fiasuite.core import ALERT, INFO, Finding, Result
+from fiasuite.core import ALERT, INFO, WARN, Finding, Result
 from fiasuite.metaview import Tag
 from fiasuite.ui.main import MainWindow
-from fiasuite.ui.metadata_page import GroupCard, MetadataPage, TagTable, map_link
+from fiasuite.ui.metadata_page import GroupCard, MetadataPage, SettingRow, TagTable, map_link
 
 LOG = "\n".join([
     "2026-10-22T14:35:21+02:00\tFile _PNL4161.RAF opened", "Open\tfalse", "true", "E:\\Pictures\\_PNL4161.RAF", "As: Camera Raw",
@@ -28,8 +28,8 @@ LOG = "\n".join([
     "2026-10-22T14:49:13+02:00\tFile E:\\Pictures\\_PNL4161-Grainlab.tif saved"])
 
 
-def t(g0, g1, name, val, num=None, copy=0):
-    return Tag(g0, g1, name, name, val, num, copy)
+def t(g0, g1, name, val, num=None):
+    return Tag(g0, g1, name, name, val, num)
 
 
 SHOT = [
@@ -46,8 +46,8 @@ SHOT = [
 
 def test_photoshop_log_keeps_the_edits_between_open_and_save():
     opened, saved = metaview.photoshop_log(LOG)
-    assert opened[1] == "File _PNL4161.RAF opened"
-    assert saved[2] == [("Modify Curves Layer", 1, ["curve 0, 0 → 255, 249"]), ("Invert", 1, []), ("Brush Tool", 3, []),
+    assert opened.what == "File _PNL4161.RAF opened" and ("Exposure 2012", "-0,42") in opened.settings
+    assert saved.steps == [("Modify Curves Layer", 1, ["curve 0, 0 → 255, 249"]), ("Invert", 1, []), ("Brush Tool", 3, []),
                         ("Modify Hue/Saturation Layer", 1, ["Saturation -49"]), ("Spot Healing Brush", 2, [])]
 
 
@@ -56,7 +56,25 @@ def test_times():
     assert metaview.parse_time("2026:10:22 14:35:16+02:00") == utc(2026, 10, 22, 12, 35, 16)
     assert metaview.parse_time("2012:01:13 17:19:46", "+01:00") == utc(2012, 1, 13, 16, 19, 46)
     assert metaview.parse_time("nonsense") is None and metaview.parse_time("0000:00:00 00:00:00") is None
-    assert metaview.span(14 * 60) == "14 min" and metaview.span(5 * 3600) == "5 hours"
+    assert metaview.gap(20) == "moments later" and metaview.gap(14 * 60) == "14 min later" and metaview.gap(3600) == "1 hour later"
+    assert metaview.gap(35 * 3600) == "35 hours later" and metaview.gap(12 * 365.25 * 86400) == "12 years later"
+    ago = lambda iso: metaview.ago(iso, utc(2026, 12, 28, 12))
+    assert ago("2024-09-20T12:00:00+00:00") == "2 years 3 months ago" and ago("2026-12-28T13:30:00+00:00") == "in 1 hour"
+
+
+def test_shutter():
+    assert [metaview.shutter(x) for x in (1 / 250, 0.5, 0.8, 1.3, 30)] == ["1/250 s", "1/2 s", "0.8 s", "1.3 s", "30 s"]
+
+
+def test_page_tag_leaves_out_repeats_and_the_examiners_own_disk():
+    item = {"desc": "Note", "val": "a"}
+    assert metaview.page_tag("XMP", "XMP-a", "Note", False, item) == Tag("XMP", "XMP-a", "Note", "Note", "a")
+    assert metaview.page_tag("XMP", "XMP-a", "Note", True, item) is None
+    assert metaview.page_tag("JUMBF", "JUMBF", "Note", True, item)          # a file can hold several signed records
+    assert metaview.page_tag("File", "System", "FileUserID", False, item) is None
+    assert metaview.page_tag("ExifTool", "ExifTool", "Now", False, item) is None
+    preview = metaview.page_tag("EXIF", "IFD1", "ThumbnailImage", False, {"val": "(Binary data 12345 bytes, use -b option to extract)"})
+    assert preview.val == "(binary data, 12,345 bytes)" and preview.binary == 12345
 
 
 def test_format_names():
@@ -67,8 +85,9 @@ def test_format_names():
 def test_camera_follows_the_brand_menus():
     cam = metaview.camera(SHOT)
     assert cam.brand == "canon" and cam.maker_notes
-    assert cam.main[0] == "Av" and "1/250" in cam.main and ("Picture Style", "Fine Detail") in cam.chips
-    sections = {sid: rows for sid, _, rows in cam.sections}
+    assert (cam.mode, cam.shutter, cam.aperture, cam.ev, cam.iso) == ("Av", "1/250", "5.6", "-1/3", "400")
+    assert ("Picture Style", "Fine Detail") in cam.chips
+    sections = {x.id: x.rows for x in cam.sections}
     assert sections["af"][0][:2] == ("AF operation", "AI Servo AF")
     assert [tag for _, _, tag in sections["other"]] == ["Canon:MysterySetting"]          # sensor geometry is no setting
     other = [t("EXIF", "IFD0", "Make", "Hasselblad") if x.name == "Make" else x for x in SHOT]
@@ -79,7 +98,7 @@ def test_develop_changes_leaves_out_defaults():
     crs = lambda name, val: t("XMP", "XMP-crs", name, val)
     tags = [crs("Version", "16.5"), crs("WhiteBalance", "As Shot"), crs("Tint", "+4"), crs("Exposure2012", "+0.95"),
             crs("Contrast2012", "0"), crs("Sharpness", "40"), crs("ToneCurvePV2012", "0, 0, 255, 255"), crs("HasCrop", "True")]
-    assert [name for name, _ in metaview.develop_changes(tags)] == ["Exposure2012", "HasCrop"]
+    assert [x.name for x in metaview.develop_changes(tags)] == ["Exposure2012", "HasCrop"]
 
 
 def test_summary_and_pills():
@@ -96,6 +115,25 @@ def test_timeline_puts_capture_before_the_saves():
     kinds = [e.kind for e in events]
     assert kinds.index("capture") < kinds.index("saved")
     assert "Photoshop" in next(e for e in events if e.kind == "saved").software
+
+
+def test_timeline_shows_what_camera_raw_did_on_opening():
+    events = metaview.timeline([*SHOT, t("XMP", "XMP-photoshop", "History", LOG)], [])
+    opened = next(e for e in events if e.kind == "opened")
+    assert opened.adjust == [("Exposure 2012", "-0,42")]         # 40 is Camera Raw's own sharpening
+
+
+def test_flags_collect_the_findings_of_every_tool_once():
+    tags = [*SHOT, t("EXIF", "IFD0", "Software", "Adobe Photoshop 27.8 (Windows)")]
+    results = {"metadata": Result(findings=[Finding(WARN, "Image editor in software trail"), Finding(INFO, "Fine")]),
+               "jpeg": Result(findings=[Finding(INFO, "Standard tables"), Finding(INFO, "Progressive JPEG", "detail")]),
+               "thumbnail": Result(findings=[Finding(ALERT, "Thumbnail shows different content")])}
+    flags = metaview.flags(tags, results)
+    assert [(title, [f.title for f in items]) for title, items in flags.sections] == [
+        ("Metadata", ["Edited."]), ("JPEG structure", ["Progressive JPEG"]),
+        ("Embedded thumbnail", ["Thumbnail shows different content"])]
+    assert flags.marks == {("IFD0", "Software", "Adobe Photoshop 27.8 (Windows)"): WARN}
+    assert "Fine" not in [f.title for f in flags.other]
 
 
 def test_map_link_needs_coordinates():
@@ -123,7 +161,7 @@ def page(qapp):
     p = MetadataPage()
     p.resize(1200, 900)
     p.show()
-    p.show_result(evidence(SHOT), result(), None)
+    p.show_result(evidence(SHOT), {"metadata": result()})
     yield p
     p.close()
 
@@ -146,6 +184,7 @@ def test_all_data_shows_every_group_and_filters(page):
 
 
 def test_folding_and_filter(page):
+    assert page.closed == {"ICC_Profile"}
     page._fold({"EXIF"})
     assert rows(page)["EXIF"] is None and rows(page)["File"]
     page.search.setText("FNumber")                         # a match in a folded group is still shown
@@ -157,24 +196,47 @@ def test_every_tab_opens_and_stays_for_the_next_image(page):
         page._open(tab)
         assert page.panel.count()
     assert set(rows(page)) == {"MakerNotes"}
-    page.show_result(evidence(SHOT[:3]), result(), None)   # an image without that group falls back to all data
+    page.show_result(evidence(SHOT[:3]), {"metadata": result()})   # an image without that group falls back to all data
     assert set(rows(page)) == {"File", "EXIF"}
-    page.show_result(evidence(SHOT), result(), None)
+    page.show_result(evidence(SHOT), {"metadata": result()})
     assert set(rows(page)) == {"MakerNotes"}
 
 
-def test_repeats_and_long_values_are_kept(page):
+def test_long_values_open_on_a_click(page):
     long = "x" * 5000
-    page.show_result(evidence([t("XMP", "XMP-a", "Note", "one"), t("XMP", "XMP-a", "Note", long, copy=1)]), result(), None)
+    page.show_result(evidence([t("XMP", "XMP-a", "Note", "one"), t("XMP", "XMP-a", "More", long)]), {"metadata": result()})
     table = page.findChildren(TagTable)[-1]
-    assert [table.item(r, 0).text() for r in range(2)] == ["Note", "Note (2)"]
+    assert [table.item(r, 0).text() for r in range(2)] == ["Note", "More"]
     assert len(table.item(1, 1).text()) < 500
-    table.cellDoubleClicked.emit(1, 1)
+    table.cellClicked.emit(1, 1)
     assert table.item(1, 1).text() == long
 
 
+def test_xmp_tab_can_show_only_the_changed_develop_settings(page):
+    crs = lambda name, val: t("XMP", "XMP-crs", name, val)
+    page.show_result(evidence([crs("Contrast2012", "0"), crs("Exposure2012", "+0.95"), t("XMP", "XMP-dc", "Title", "a")]), {})
+    page._open("XMP")
+    assert rows(page)["XMP"] == ["Contrast2012", "Exposure2012", "Title"]
+    page._only_changed(True)
+    assert rows(page)["XMP"] == ["Exposure2012"]
+
+
+def test_camera_tab_filters_its_settings(page):
+    page._open("camera")
+    assert len(panel(page, QFrame)[0].findChildren(SettingRow)) > 10
+    page.search.setText("picture style")
+    assert len(panel(page, QFrame)[0].findChildren(SettingRow)) == 1
+
+
+def test_checks_follow_the_other_tools(page):
+    tab = lambda: page.view_tabs.itemAt(3).widget().text()
+    before = tab()
+    page.show_checks({"metadata": result(), "jpeg": Result(findings=[Finding(INFO, "Progressive JPEG")])})
+    assert before == "Checks  1" and tab() == "Checks  2"
+
+
 def test_no_metadata_at_all(page):
-    page.show_result(evidence([]), Result(), None)
+    page.show_result(evidence([]), {"metadata": Result()})
     for tab in ("all", "camera", "timeline", "checks"):
         page._open(tab)
 

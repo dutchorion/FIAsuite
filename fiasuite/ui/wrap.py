@@ -32,6 +32,8 @@ class WrapDelegate(QStyledItemDelegate):
         text, opt.text = opt.text, ""
         style = opt.widget.style()
         style.drawControl(QStyle.CE_ItemViewItem, opt, painter, opt.widget)    # background and selection
+        if (brush := index.data(Qt.BackgroundRole)) and not opt.state & QStyle.State_Selected:     # a stylesheet drops it
+            painter.fillRect(opt.rect, brush)
         rect = QRectF(style.subElementRect(QStyle.SE_ItemViewItemText, opt, opt.widget)).adjusted(
             self.PAD, self.PAD / 2, -self.PAD, 0)
         painter.save()

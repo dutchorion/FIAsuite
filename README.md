@@ -38,7 +38,9 @@ Dots in the tool list: green = nothing found, yellow = note, orange = suspicious
 ## The tools
 
 **File & provenance** - ExifTool metadata with consistency rules (AI-generator tags, editing software, XMP
-history, Photoshop document ancestors, date conflicts, missing MakerNotes), C2PA Content Credentials with
+history, Photoshop document ancestors, date conflicts, missing MakerNotes) on a page of its own: capture, time,
+file and description cards, every tag per group, the settings as in the camera's menus and an edit timeline;
+C2PA Content Credentials with
 signature validation, computational photography (smartphones that merge frames, zoom digitally or blur
 backgrounds by default, and the traces of it in the file), Adobe TrustMark watermark (the C2PA soft binding
 behind durable Content Credentials),

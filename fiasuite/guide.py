@@ -29,8 +29,11 @@ GUIDE: dict[str, dict] = {
                  "whose content was pasted in, a direct trace of compositing.",
                  "Yellow: modified after capture, MakerNotes missing, pixel size differing from the EXIF size, or no "
                  "camera metadata at all.",
-                 "The table is the raw dump, grouped as Group:Tag. Compare DateTimeOriginal, CreateDate and ModifyDate; "
-                 "look at Software, CreatorTool and the XMP History entries."],
+                 "The cards on top summarise the shot. Under them, All data holds every tag per group (hover a name for the "
+                 "ExifTool tag and raw value), Camera the settings arranged like the camera's own menus, Timeline the dates "
+                 "and edit steps in order, and Checks the findings. The filter works on the open tab.",
+                 "Compare DateTimeOriginal, CreateDate and ModifyDate; look at Software, CreatorTool and the XMP History "
+                 "entries."],
         "pitfalls": ["Metadata is trivially edited or removed. Its absence is normal for anything that passed through "
                      "social media or a messenger and proves nothing.",
                      "An editor in the trail shows opportunity, not manipulation: exporting a RAW file also leaves one."],

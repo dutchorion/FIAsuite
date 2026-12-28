@@ -9,13 +9,12 @@ from pathlib import Path
 
 import cv2
 from PySide6.QtCore import QPointF, QRectF, Qt, QThreadPool, QTimer, Signal
-from PySide6.QtGui import (QAction, QColor, QIcon, QKeySequence, QPainter, QPalette, QPen, QPixmap, QPolygonF, QTextLayout,
-                           QTextOption)
+from PySide6.QtGui import QAction, QColor, QIcon, QKeySequence, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDockWidget, QDoubleSpinBox,
                                QFileDialog, QFormLayout,
                                QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
                                QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QSplitter,
-                               QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionSlider, QStyleOptionViewItem,
+                               QStackedWidget, QStyle, QStyleOptionSlider,
                                QTableWidget, QTableWidgetItem, QTextBrowser, QToolButton, QTreeWidget, QTreeWidgetItem,
                                QVBoxLayout, QWidget)
 
@@ -25,8 +24,10 @@ from ..core import IMAGE_EXTS, SEVERITY_ORDER, Evidence, Result, app_dir
 from ..tools import TOOLS, Tool, defaults
 from ..verdict import headline, summarize
 from . import theme
+from .metadata_page import MetadataPage
 from .viewer import ImageView, to_pixmap
 from .worker import Job, Signals
+from .wrap import WrapDelegate
 
 REVERSE_SEARCH = {"Google Lens": "https://lens.google.com/", "TinEye": "https://tineye.com/",
                   "Bing Visual Search": "https://www.bing.com/visualsearch", "Yandex Images": "https://yandex.com/images/"}
@@ -99,51 +100,6 @@ class ClickSlider(QSlider):
                 self.setValue(QStyle.sliderValueFromPosition(self.minimum(), self.maximum(), offset, span,
                                                              opt.upsideDown))
         super().mousePressEvent(event)      # the handle now sits under the cursor: dragging continues from there
-
-
-class WrapDelegate(QStyledItemDelegate):
-    """Table cells that wrap at word boundaries, and inside long words (tag names, hashes) only where they must,
-    so no text is cut off. Row heights follow from sizeHint; the table recomputes them when a column changes width."""
-    PAD = 4
-
-    @staticmethod
-    def _option() -> QTextOption:
-        option = QTextOption()
-        option.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
-        return option
-
-    def _height(self, text: str, font, width: float) -> float:
-        layout = QTextLayout(text, font)
-        layout.setTextOption(self._option())
-        layout.beginLayout()
-        height = 0.0
-        while (line := layout.createLine()).isValid():
-            line.setLineWidth(max(width, 1.0))
-            height += line.height()
-        layout.endLayout()
-        return height
-
-    def paint(self, painter, option, index):
-        opt = QStyleOptionViewItem(option)
-        self.initStyleOption(opt, index)
-        text, opt.text = opt.text, ""
-        style = opt.widget.style()
-        style.drawControl(QStyle.CE_ItemViewItem, opt, painter, opt.widget)    # background and selection
-        rect = QRectF(style.subElementRect(QStyle.SE_ItemViewItemText, opt, opt.widget)).adjusted(
-            self.PAD, self.PAD / 2, -self.PAD, 0)
-        painter.save()
-        painter.setFont(opt.font)
-        selected = opt.state & QStyle.State_Selected
-        painter.setPen(opt.palette.color(QPalette.HighlightedText if selected else QPalette.Text))
-        painter.drawText(rect, text, self._option())
-        painter.restore()
-
-    def sizeHint(self, option, index):
-        hint = super().sizeHint(option, index)
-        width = self.parent().columnWidth(index.column()) - 2 * self.PAD - 6
-        text = str(index.data() or "")
-        hint.setHeight(max(hint.height(), int(self._height(text, option.font, width) + self.PAD + 4)))
-        return hint
 
 
 class ClickProgressBar(QProgressBar):
@@ -561,6 +517,9 @@ class MainWindow(QMainWindow):
         split.addWidget(self.reference)
         lay.addWidget(split, 1)
         self.stack.addWidget(page)
+        self.metadata_page = MetadataPage()
+        self.metadata_page.tool_requested.connect(self.select_tool)
+        self.stack.addWidget(self.metadata_page)
         self.setCentralWidget(self.stack)
 
     def _build_details(self):
@@ -607,7 +566,7 @@ class MainWindow(QMainWindow):
         self.table_search.setPlaceholderText("Search properties and values")
         self.table_search.setClearButtonEnabled(True)
         self.table_search.textChanged.connect(self._filter_table)
-        table_host = QWidget()
+        table_host = self.table_host = QWidget()
         table_lay = QVBoxLayout(table_host)
         table_lay.setContentsMargins(0, 0, 0, 0)
         table_lay.setSpacing(6)
@@ -771,7 +730,8 @@ class MainWindow(QMainWindow):
         if tool_id in self.dashboard.cards:
             self.dashboard.cards[tool_id].set_result(res, error)
         self.dashboard.set_verdicts(summarize(self.results), len(self.pending))
-        if self.current and self.current.id == tool_id:
+        if self.current and (self.current.id == tool_id or tool_id == "thumbnail" and self.current.id == "metadata"
+                             and "metadata" in self.results):      # its page shows the embedded thumbnail too
             self._show_result()
         self._update_progress()
 
@@ -811,7 +771,8 @@ class MainWindow(QMainWindow):
             self.table.setRowCount(0)
             return
         self.current = next(t for t in ALL_TOOLS if t.id == tool_id)
-        self.stack.setCurrentIndex(1)
+        self.stack.setCurrentIndex(1)                # the metadata tool switches to its own page once it has a result
+        self.table_host.setVisible(tool_id != "metadata")
         self.tool_title.setText(self.current.title)
         self.guide_button.show()
         self.tool_help.setText(self.current.help)
@@ -969,6 +930,9 @@ class MainWindow(QMainWindow):
             self.view_combo.setCurrentText(previous)
         self.view_combo.blockSignals(False)
         self._show_view(keep=True)
+        if tool.id == "metadata":                    # its page shows every tag, so the table beside it stays hidden
+            self.metadata_page.show_result(self.ev, res, self.results.get("thumbnail"))
+            self.stack.setCurrentWidget(self.metadata_page)
 
         parts = []
         if res.score is not None:

@@ -27,8 +27,8 @@ GUIDE: dict[str, dict] = {
                  "a Stable Diffusion parameter block in a PNG, or a generator named in a software or credit tag.",
                  "Orange: an image editor in the software trail, or Photoshop 'DocumentAncestors' - the list of files "
                  "whose content was pasted in, a direct trace of compositing.",
-                 "Yellow: modified after capture, MakerNotes missing, pixel size differing from the EXIF size, or no "
-                 "camera metadata at all.",
+                 "Yellow: modified after capture or dated before it, MakerNotes missing, pixel size differing from the EXIF "
+                 "size, or no camera metadata at all.",
                  "The cards on top summarise the shot. Under them, All data holds every tag per group (hover a name for the "
                  "ExifTool tag and raw value), Camera the settings arranged like the camera's own menus, Timeline the dates "
                  "and edit steps in order, and Checks the findings. The filter works on the open tab.",

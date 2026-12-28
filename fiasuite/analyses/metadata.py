@@ -16,8 +16,7 @@ import numpy as np
 
 from .. import core
 from ..core import ALERT, INFO, NOTE, WARN, Evidence, Finding, Result
-from ..metaview import Tag
-from ..metaview import text as tag_text
+from ..metaview import page_tag
 from .pdq import pdq_hash
 
 # unmistakable anywhere, including captions and keywords
@@ -88,8 +87,8 @@ def read_metadata(ev: Evidence) -> dict:
     if "meta" not in ev.cache:
         try:
             out = _exiftool(["-j", "-G0:1:4", "-a", "-l", "-api", "RequestAll=2", "-api", "LargeFileSupport=1",
-                             "-All", "-JPEGDigest", "-JPEGQualityEstimate", str(ev.path)])
-            tags = ev.cache["meta_tags"] = []          # every tag with its description, for the metadata page
+                             "-api", "RequestTags=JPEGDigest,JPEGQualityEstimate", str(ev.path)])
+            tags = ev.cache["meta_tags"] = []          # with their descriptions, for the metadata page
             meta, best = {}, {}
             for key, item in json.loads(out)[0].items():
                 if key == "SourceFile":
@@ -97,13 +96,13 @@ def read_metadata(ev: Evidence) -> dict:
                     continue
                 *parts, name = key.split(":")          # family 0, family 1 where it differs, Copy1.. for repeats
                 copy = int(parts.pop()[4:]) if re.fullmatch(r"Copy\d+", parts[-1]) else 0
-                tags.append(Tag(parts[0], parts[-1], name, item.get("desc", name), tag_text(item.get("val", "")),
-                                tag_text(item["num"]) if "num" in item else None, copy))
+                if shown := page_tag(parts[0], parts[-1], name, copy > 0, item):
+                    tags.append(shown)
                 key = f"{parts[-1]}:{name}"
                 if key not in best or copy < best[key]:    # of repeated tags the instance ExifTool prefers
                     meta.pop(key, None)
                     meta[key], best[key] = item.get("val", ""), copy
-            if tag(meta, "HistoryAction"):             # as structures: flattened, the steps no longer pair up
+            if any(k.startswith("XMP-xmpMM:History") for k in meta):      # as structures: flattened, the steps no longer pair up
                 steps = json.loads(_exiftool(["-j", "-struct", "-XMP-xmpMM:History", str(ev.path)]))[0].get("History", [])
                 ev.cache["meta_history"] = steps if isinstance(steps, list) else [steps]
             ev.cache["meta"] = meta

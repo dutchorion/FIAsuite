@@ -9,7 +9,7 @@ MENUS: dict[str, dict] = {
         "look": ("Creative Look / Style", "CreativeStyle|CreativeStyleSetting"),
         "modes": {"Program AE": "P", "Aperture-priority AE": "A", "Shutter speed priority AE": "S", "Manual": "M", "Bulb": "B"},
         "sections": [
-            ("quality", "Image Quality / Rec.", [
+            ("quality", "Q", "Image Quality / Rec.", [
                 ("File Format", "FileFormat|Quality"),
                 ("RAW File Type", "RAWFileType|SonyRawFileType"),
                 ("JPEG Quality", "JPEGQuality|SonyQuality"),
@@ -22,7 +22,7 @@ MENUS: dict[str, dict] = {
                 ("Lens Comp.: Chro. Aber.", "LateralChromaticAberration|ChromaticAberrationCorrection"),
                 ("Lens Comp.: Distortion", "DistortionCorrection|DistortionCorrectionSetting"),
             ]),
-            ("exposure", "Exposure / Color", [
+            ("exposure", "±", "Exposure / Color", [
                 ("Shooting Mode", "EXIF:ExposureProgram|ExposureProgram|ExposureMode"),
                 ("Shutter speed", "EXIF:ExposureTime|ExposureTime"),
                 ("Aperture", "EXIF:FNumber|FNumber"),
@@ -41,13 +41,13 @@ MENUS: dict[str, dict] = {
                 ("Soft Skin Effect", "SoftSkinEffect"),
                 ("Multi Frame NR", "MultiFrameNoiseReduction|MultiFrameNREffect"),
             ]),
-            ("wb", "White Balance", [
+            ("wb", "WB", "White Balance", [
                 ("White Balance", "WhiteBalance|EXIF:WhiteBalance"),
                 ("Fine Tune (A-B / G-M)", "WhiteBalanceFineTune|WBShiftAB_GM"),
                 ("Color Temp.", "ColorTemperature|ColorTemperatureSetting"),
                 ("Color Filter", "ColorCompensationFilter"),
             ]),
-            ("focus", "Focus", [
+            ("focus", "AF", "Focus", [
                 ("Focus Mode", "FocusMode|FocusMode2|FocusModeSetting"),
                 ("Focus Area", "AFAreaModeSetting|AFAreaMode|FocusArea"),
                 ("Focus Point", "FocusLocation|FocusPosition2|AFPointSelected|FlexibleSpotPosition"),
@@ -57,7 +57,7 @@ MENUS: dict[str, dict] = {
                 ("AF Point Used", "AFPointInFocus|AFPointsUsed|AFPoint"),
                 ("Focus Distance", "FocusDistance2|FocusDistance|ApproximateFocusDistance"),
             ]),
-            ("drive", "Shutter / Drive", [
+            ("drive", "▣", "Shutter / Drive", [
                 ("Drive Mode", "ReleaseMode|ReleaseMode2|ReleaseMode3|DriveMode|DriveMode2"),
                 ("Shutter Type", "ShutterType"),
                 ("e-Front Curtain Shutter", "ElectronicFrontCurtainShutter"),
@@ -67,7 +67,7 @@ MENUS: dict[str, dict] = {
                 ("Shot Number", "SequenceNumber|ShotNumberSincePowerUp|ImageCount"),
                 ("Bracketing", "ExposureBracketShotNumber|BracketMode|SequenceImageNumber"),
             ]),
-            ("lens", "Lens", [
+            ("lens", "◎", "Lens", [
                 ("Lens", "LensType2|LensType|LensID|LensModel"),
                 ("Lens Spec", "LensSpec|LensInfo"),
                 ("Focal length", "EXIF:FocalLength|FocalLength"),
@@ -75,7 +75,7 @@ MENUS: dict[str, dict] = {
                 ("Teleconverter", "Teleconverter"),
                 ("Lens serial number", "LensSerialNumber"),
             ]),
-            ("setup", "Setup", [
+            ("setup", "⚙", "Setup", [
                 ("Model", "EXIF:Model|Model"),
                 ("Serial number", "SerialNumber|InternalSerialNumber"),
                 ("Software", "Software"),
@@ -94,7 +94,7 @@ MENUS: dict[str, dict] = {
         "look": ("Film Simulation", "FilmMode|Saturation"),
         "modes": {"Program AE": "P", "Aperture-priority AE": "A", "Shutter speed priority AE": "S", "Manual": "M", "Bulb": "B"},
         "sections": [
-            ("quality", "Image Quality Setting", [
+            ("quality", "I.Q.", "Image Quality Setting", [
                 ("Image Size", "ImageSize|RawImageCroppedSize"),
                 ("Image Quality", "Quality"),
                 ("RAW Recording", "RAFCompression"),
@@ -120,7 +120,7 @@ MENUS: dict[str, dict] = {
                 ("Color space", "ColorSpace|EXIF:ColorSpace"),
                 ("Pixel Shift", "PixelShiftShots"),
             ]),
-            ("af", "AF/MF Setting", [
+            ("af", "AF", "AF/MF Setting", [
                 ("Focus Mode", "FocusMode|FocusMode2"),
                 ("AF Mode", "AFMode|AFAreaMode"),
                 ("Focus Area Size", "AFAreaPointSize|AFAreaZoneSize"),
@@ -135,7 +135,7 @@ MENUS: dict[str, dict] = {
                 ("Face/Eye Detection", "FacesDetected|FaceElementTypes"),
                 ("Focus Warning", "FocusWarning"),
             ]),
-            ("shoot", "Shooting Setting", [
+            ("shoot", "◉", "Shooting Setting", [
                 ("Exposure Mode", "EXIF:ExposureProgram|PictureMode"),
                 ("Shutter speed", "EXIF:ExposureTime|ExposureTime"),
                 ("Aperture", "EXIF:FNumber|FNumber"),
@@ -153,19 +153,19 @@ MENUS: dict[str, dict] = {
                 ("Digital Tele-Conv.", "DigitalZoom|CropMode"),
                 ("Blur / Exposure Warning", "BlurWarning|ExposureWarning"),
             ]),
-            ("flash", "Flash Setting", [
+            ("flash", "⚡", "Flash Setting", [
                 ("Flash Mode", "FujiFlashMode|EXIF:Flash"),
                 ("Flash Compensation", "FlashExposureComp"),
                 ("Slow Sync", "SlowSync"),
             ]),
-            ("lens", "Lens", [
+            ("lens", "◎", "Lens", [
                 ("Lens", "LensModel|LensID|LensType|Lens"),
                 ("Focal length", "EXIF:FocalLength|FocalLength"),
                 ("35 mm equivalent", "FocalLengthIn35mmFormat|FocalLength35efl"),
                 ("Focal Range", "MinFocalLength|MaxFocalLength"),
                 ("Lens serial number", "LensSerialNumber"),
             ]),
-            ("setup", "Set Up", [
+            ("setup", "⚙", "Set Up", [
                 ("Model", "EXIF:Model|Model"),
                 ("Serial number", "SerialNumber|InternalSerialNumber"),
                 ("Firmware", "FirmwareVersion|Software"),
@@ -183,7 +183,7 @@ MENUS: dict[str, dict] = {
         "look": ("Picture Style", "PictureStyle|PictureStyleUserDef"),
         "modes": {"Program AE": "P", "Aperture-priority AE": "Av", "Shutter speed priority AE": "Tv", "Manual": "M", "Bulb": "B"},
         "sections": [
-            ("shoot1", "Shooting 1", [
+            ("shoot1", "●1", "Shooting 1", [
                 ("Image quality", "Quality|RecordMode|CanonImageSize|RawJpgSize"),
                 ("RAW quality", "SRAWQuality"),
                 ("Image size", "CanonImageSize|RawJpgSize"),
@@ -195,7 +195,7 @@ MENUS: dict[str, dict] = {
                 ("Lens aberration correction: Chromatic aberr.", "ChromaticAberrationSetting|ChromaticAberrationCorr"),
                 ("Lens aberration correction: Diffraction", "DiffractionCorrection"),
             ]),
-            ("shoot2", "Shooting 2", [
+            ("shoot2", "●2", "Shooting 2", [
                 ("Shooting mode", "CanonExposureMode|EXIF:ExposureProgram"),
                 ("Shutter speed", "EXIF:ExposureTime|ExposureTime"),
                 ("Aperture", "EXIF:FNumber|FNumber"),
@@ -212,7 +212,7 @@ MENUS: dict[str, dict] = {
                 ("Flash exposure comp.", "FlashExposureComp"),
                 ("Flash model", "FlashModel|FlashGuideNumber"),
             ]),
-            ("shoot3", "Shooting 3", [
+            ("shoot3", "●3", "Shooting 3", [
                 ("White balance", "WhiteBalance|EXIF:WhiteBalance"),
                 ("Color temperature", "ColorTemperature|ColorTempAsShot"),
                 ("WB Shift (A-B / G-M)", "WBShiftAB|WBShiftGM"),
@@ -228,7 +228,7 @@ MENUS: dict[str, dict] = {
                 ("High ISO speed NR", "HighISONoiseReduction"),
                 ("Creative filters", "FisheyeFilter|GrainyBWFilter|MiniatureFilter|PaintingFilter|SoftFocusFilter|ToyCameraFilter|WatercolorFilter"),
             ]),
-            ("af", "AF", [
+            ("af", "AF", "AF", [
                 ("AF operation", "FocusMode"),
                 ("AF method", "AFAreaMode"),
                 ("AF points selected", "AFPointsSelected|AFPointsInFocus"),
@@ -240,7 +240,7 @@ MENUS: dict[str, dict] = {
                 ("Focus range", "FocusRange"),
                 ("Manual focus", "ManualFocusDistance"),
             ]),
-            ("drive", "Drive / Shutter", [
+            ("drive", "▣", "Drive / Shutter", [
                 ("Drive mode", "ContinuousDrive|DriveMode"),
                 ("Shutter mode", "ShutterMode"),
                 ("Self-timer", "SelfTimer|SelfTimer2"),
@@ -250,14 +250,14 @@ MENUS: dict[str, dict] = {
                 ("Live View shooting", "LiveViewShooting"),
                 ("Release shutter w/o lens", "ShutterReleaseWithoutLens"),
             ]),
-            ("lens", "Lens", [
+            ("lens", "◎", "Lens", [
                 ("Lens", "RFLensType|LensType|LensModel|LensID"),
                 ("Focal length", "EXIF:FocalLength|FocalLength"),
                 ("35 mm equivalent", "FocalLengthIn35mmFormat|FocalLength35efl"),
                 ("Max / min aperture", "MaxAperture|MinAperture"),
                 ("Lens serial number", "LensSerialNumber"),
             ]),
-            ("setup", "Set-up", [
+            ("setup", "⚙", "Set-up", [
                 ("Model", "EXIF:Model|Model"),
                 ("Serial number", "SerialNumber|InternalSerialNumber"),
                 ("Firmware version", "CanonFirmwareVersion|FirmwareVersion"),
@@ -278,7 +278,7 @@ MENUS: dict[str, dict] = {
         "look": ("Picture Control", "PictureControlName|PictureControlBase"),
         "modes": {"Program AE": "P", "Aperture-priority AE": "A", "Shutter speed priority AE": "S", "Manual": "M", "Bulb": "B"},
         "sections": [
-            ("shoot", "Photo Shooting Menu", [
+            ("shoot", "◉", "Photo Shooting Menu", [
                 ("Image area", "ImageArea|CropHiSpeed"),
                 ("Image quality", "Quality"),
                 ("Image size", "ImageSize"),
@@ -311,7 +311,7 @@ MENUS: dict[str, dict] = {
                 ("Multiple exposure", "MultiExposureMode|MultiExposureShots"),
                 ("Silent photography", "SilentPhotography"),
             ]),
-            ("exposure", "Exposure", [
+            ("exposure", "±", "Exposure", [
                 ("Exposure mode", "EXIF:ExposureProgram|ExposureProgram"),
                 ("Shutter speed", "EXIF:ExposureTime|ExposureTime"),
                 ("Aperture", "EXIF:FNumber|FNumber"),
@@ -323,7 +323,7 @@ MENUS: dict[str, dict] = {
                 ("Flash mode", "FlashMode|FlashSetting|EXIF:Flash"),
                 ("Flash compensation", "FlashExposureComp|ExternalFlashExposureComp"),
             ]),
-            ("focus", "Focus", [
+            ("focus", "AF", "Focus", [
                 ("Focus mode", "FocusMode"),
                 ("AF-area mode", "AFAreaMode"),
                 ("Subject detection", "AFDetectionMethod|SubjectDetection"),
@@ -333,13 +333,13 @@ MENUS: dict[str, dict] = {
                 ("Focus distance", "FocusDistance"),
                 ("Focus position", "FocusPosition"),
             ]),
-            ("release", "Release / Shutter", [
+            ("release", "▣", "Release / Shutter", [
                 ("Release mode", "ShootingMode|ReleaseMode"),
                 ("Shutter type", "ShutterMode|ElectronicFrontCurtainShutter"),
                 ("Vibration reduction", "VibrationReduction|VRMode|VRType"),
                 ("Shot number", "SequenceNumber|ShotNumber"),
             ]),
-            ("lens", "Lens", [
+            ("lens", "◎", "Lens", [
                 ("Lens", "LensID|Lens|LensModel|LensType"),
                 ("Focal length", "EXIF:FocalLength|FocalLength"),
                 ("35 mm equivalent", "FocalLengthIn35mmFormat|FocalLength35efl"),
@@ -347,7 +347,7 @@ MENUS: dict[str, dict] = {
                 ("Effective max aperture", "EffectiveMaxAperture"),
                 ("Lens serial number", "LensSerialNumber"),
             ]),
-            ("setup", "Setup Menu", [
+            ("setup", "⚙", "Setup Menu", [
                 ("Model", "EXIF:Model|Model"),
                 ("Serial number", "SerialNumber|InternalSerialNumber"),
                 ("Firmware version", "FirmwareVersion|Software"),
@@ -365,7 +365,7 @@ MENUS: dict[str, dict] = {
         "look": ("Photo Style", "PhotoStyle|FilmMode"),
         "modes": {"Program AE": "P", "Aperture-priority AE": "A", "Shutter speed priority AE": "S", "Manual": "M", "Bulb": "B"},
         "sections": [
-            ("photo", "Photo: Image Quality", [
+            ("photo", "Q", "Photo: Image Quality", [
                 ("Photo Style", "PhotoStyle|FilmMode"),
                 ("Contrast", "Contrast|ContrastMode"),
                 ("Sharpness", "Sharpness|Sharpening"),
@@ -388,7 +388,7 @@ MENUS: dict[str, dict] = {
                 ("LUT", "LUT1Name|LUT2Name|OutputLUT"),
                 ("Color space", "ColorSpace|EXIF:ColorSpace"),
             ]),
-            ("exposure", "Photo: Exposure", [
+            ("exposure", "±", "Photo: Exposure", [
                 ("Recording Mode", "ShootingMode|EXIF:ExposureProgram"),
                 ("Shutter speed", "EXIF:ExposureTime|ExposureTime"),
                 ("Aperture", "EXIF:FNumber|FNumber"),
@@ -400,12 +400,12 @@ MENUS: dict[str, dict] = {
                 ("Flash Adjust", "FlashBias|FlashCurtain"),
                 ("Touch AE", "TouchAE"),
             ]),
-            ("wb", "White Balance", [
+            ("wb", "WB", "White Balance", [
                 ("White Balance", "WhiteBalance|EXIF:WhiteBalance"),
                 ("Color Temperature", "ColorTempKelvin|ColorTemperature"),
                 ("WB Adjust (A-B / G-M)", "WBShiftAB|WBShiftGM|WhiteBalanceBias"),
             ]),
-            ("focus", "Focus / Release", [
+            ("focus", "AF", "Focus / Release", [
                 ("Focus Mode", "FocusMode"),
                 ("AF Mode", "AFAreaMode"),
                 ("AF Area Size", "AFAreaSize"),
@@ -415,7 +415,7 @@ MENUS: dict[str, dict] = {
                 ("Focus Bracket / Post Focus", "FocusBracket|PostFocusMerging"),
                 ("Focus Distance", "FocusDistance"),
             ]),
-            ("drive", "Drive / Shutter", [
+            ("drive", "▣", "Drive / Shutter", [
                 ("Drive Mode", "BurstMode|BurstSpeed"),
                 ("Shutter Type", "ShutterType"),
                 ("Image Stabilizer", "ImageStabilization"),
@@ -426,7 +426,7 @@ MENUS: dict[str, dict] = {
                 ("High Res Mode", "MergedImages"),
                 ("Shot Number", "SequenceNumber"),
             ]),
-            ("lens", "Lens", [
+            ("lens", "◎", "Lens", [
                 ("Lens", "LensType|LensModel|LensID"),
                 ("Focal length", "EXIF:FocalLength|FocalLength"),
                 ("35 mm equivalent", "FocalLengthIn35mmFormat|FocalLength35efl"),
@@ -435,7 +435,7 @@ MENUS: dict[str, dict] = {
                 ("Lens serial number", "LensSerialNumber"),
                 ("Lens Firmware", "LensFirmwareVersion"),
             ]),
-            ("setup", "Setup", [
+            ("setup", "⚙", "Setup", [
                 ("Model", "EXIF:Model|Model"),
                 ("Serial number", "SerialNumber|InternalSerialNumber"),
                 ("Firmware", "FirmwareVersion|Software"),
@@ -454,7 +454,7 @@ MENUS: dict[str, dict] = {
         "look": ("Film Style", "FilmMode|PhotoStyle"),
         "modes": {"Program AE": "P", "Aperture-priority AE": "A", "Shutter speed priority AE": "S", "Manual": "M", "Bulb": "B"},
         "sections": [
-            ("capture", "Capture", [
+            ("capture", "●", "Capture", [
                 ("Exposure Mode", "EXIF:ExposureProgram|ShootingMode"),
                 ("Shutter speed", "EXIF:ExposureTime|ExposureTime"),
                 ("Aperture", "EXIF:FNumber|FNumber"),
@@ -468,7 +468,7 @@ MENUS: dict[str, dict] = {
                 ("Shutter Type", "ShutterType"),
                 ("Image Stabilization", "ImageStabilization"),
             ]),
-            ("image", "Image Settings", [
+            ("image", "Q", "Image Settings", [
                 ("File Format", "ImageQuality|Quality|FileFormat"),
                 ("JPG Resolution", "JPEGSize|ImageSize"),
                 ("Film Style", "FilmMode|PhotoStyle"),
@@ -481,20 +481,20 @@ MENUS: dict[str, dict] = {
                 ("UV/IR Filter Correction", "UV-IRFilterCorrection"),
                 ("Color space", "ColorSpace|EXIF:ColorSpace"),
             ]),
-            ("focus", "Focusing", [
+            ("focus", "AF", "Focusing", [
                 ("Focus Mode", "FocusMode"),
                 ("AF Mode", "AFAreaMode"),
                 ("AF Point", "AFPointPosition"),
                 ("Subject Detection", "AFSubjectDetection|FacesDetected"),
                 ("Focus Distance", "FocusDistance"),
             ]),
-            ("lens", "Lens", [
+            ("lens", "◎", "Lens", [
                 ("Lens", "LensType|LensModel|LensID"),
                 ("Focal length", "EXIF:FocalLength|FocalLength"),
                 ("35 mm equivalent", "FocalLengthIn35mmFormat|FocalLength35efl"),
                 ("Lens serial number", "LensSerialNumber"),
             ]),
-            ("setup", "Camera", [
+            ("setup", "⚙", "Camera", [
                 ("Model", "EXIF:Model|Model"),
                 ("Serial number", "SerialNumber|InternalSerialNumber"),
                 ("Firmware", "FirmwareVersion|Software"),
@@ -512,7 +512,7 @@ MENUS: dict[str, dict] = {
         "look": ("Picture mode", "SceneCaptureType"),
         "modes": {"Program AE": "P", "Aperture-priority AE": "A", "Shutter speed priority AE": "S", "Manual": "M", "Bulb": "B"},
         "sections": [
-            ("exposure", "Exposure", [
+            ("exposure", "±", "Exposure", [
                 ("Exposure mode", "EXIF:ExposureProgram|ExposureMode"),
                 ("Shutter speed", "EXIF:ExposureTime|ExposureTime"),
                 ("Aperture", "EXIF:FNumber|FNumber"),
@@ -523,7 +523,7 @@ MENUS: dict[str, dict] = {
                 ("Scene type", "SceneCaptureType"),
                 ("Gain control", "GainControl"),
             ]),
-            ("image", "Image", [
+            ("image", "Q", "Image", [
                 ("White balance", "EXIF:WhiteBalance|WhiteBalance"),
                 ("Light source", "LightSource"),
                 ("Contrast", "EXIF:Contrast"),
@@ -532,14 +532,14 @@ MENUS: dict[str, dict] = {
                 ("Color space", "ColorSpace|EXIF:ColorSpace"),
                 ("Digital zoom", "DigitalZoomRatio"),
             ]),
-            ("lens", "Lens", [
+            ("lens", "◎", "Lens", [
                 ("Lens", "LensModel|LensID|Lens"),
                 ("Focal length", "EXIF:FocalLength|FocalLength"),
                 ("35 mm equivalent", "FocalLengthIn35mmFormat|FocalLength35efl"),
                 ("Subject distance", "SubjectDistance|SubjectDistanceRange"),
                 ("Lens serial number", "LensSerialNumber"),
             ]),
-            ("setup", "Camera", [
+            ("setup", "⚙", "Camera", [
                 ("Model", "EXIF:Model|Model"),
                 ("Serial number", "SerialNumber|InternalSerialNumber"),
                 ("Software", "Software"),

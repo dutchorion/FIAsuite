@@ -730,9 +730,11 @@ class MainWindow(QMainWindow):
         if tool_id in self.dashboard.cards:
             self.dashboard.cards[tool_id].set_result(res, error)
         self.dashboard.set_verdicts(summarize(self.results), len(self.pending))
-        if self.current and (self.current.id == tool_id or tool_id == "thumbnail" and self.current.id == "metadata"
-                             and "metadata" in self.results):      # its page shows the embedded thumbnail too
+        on_metadata = self.current and self.current.id == "metadata" and "metadata" in self.results
+        if self.current and (self.current.id == tool_id or on_metadata and tool_id == "thumbnail"):   # shown on its page too
             self._show_result()
+        elif on_metadata:
+            self.metadata_page.show_checks(self.results)
         self._update_progress()
 
     def _update_progress(self):
@@ -931,7 +933,7 @@ class MainWindow(QMainWindow):
         self.view_combo.blockSignals(False)
         self._show_view(keep=True)
         if tool.id == "metadata":                    # its page shows every tag, so the table beside it stays hidden
-            self.metadata_page.show_result(self.ev, res, self.results.get("thumbnail"))
+            self.metadata_page.show_result(self.ev, self.results)
             self.stack.setCurrentWidget(self.metadata_page)
 
         parts = []

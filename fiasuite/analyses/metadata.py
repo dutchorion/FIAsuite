@@ -88,7 +88,7 @@ def read_metadata(ev: Evidence) -> dict:
         try:
             out = _exiftool(["-j", "-G0:1:4", "-a", "-l", "-api", "RequestAll=2", "-api", "LargeFileSupport=1",
                              "-api", "RequestTags=JPEGDigest,JPEGQualityEstimate", str(ev.path)])
-            tags = ev.cache["meta_tags"] = []          # with their descriptions, for the metadata page
+            tags = []                                  # with their descriptions, for the metadata page
             meta, best = {}, {}
             for key, item in json.loads(out)[0].items():
                 if key == "SourceFile":
@@ -105,7 +105,7 @@ def read_metadata(ev: Evidence) -> dict:
             if any(k.startswith("XMP-xmpMM:History") for k in meta):      # as structures: flattened, the steps no longer pair up
                 steps = json.loads(_exiftool(["-j", "-struct", "-XMP-xmpMM:History", str(ev.path)]))[0].get("History", [])
                 ev.cache["meta_history"] = steps if isinstance(steps, list) else [steps]
-            ev.cache["meta"] = meta
+            ev.cache["meta_tags"], ev.cache["meta"] = tags, meta      # once complete: other tools read them too
         except (RuntimeError, OSError, subprocess.SubprocessError, json.JSONDecodeError, IndexError) as exc:
             ev.cache["meta"] = {}
             ev.cache["meta_error"] = str(exc) or type(exc).__name__   # 'no metadata' and 'could not read' differ
@@ -348,6 +348,14 @@ def _trust_settings(kind: str) -> dict:
             "trust_config": read("interim-store.cfg")}
 
 
+def image_mime(ev: Evidence) -> str:
+    if ev.is_jpeg or ev.is_png:                    # renamed files are common; trust the signature
+        return "image/jpeg" if ev.is_jpeg else "image/png"
+    return {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp",
+            "tif": "image/tiff", "tiff": "image/tiff", "heic": "image/heic", "heif": "image/heif",
+            "avif": "image/avif"}.get(ev.path.suffix.lower().lstrip("."), "image/jpeg")
+
+
 def _read_c2pa(c2pa, mime: str, data: bytes, trust: str) -> dict:
     # never contact a manifest server on our own: the user decides what leaves the machine (online tools)
     settings = {"verify": {"remote_manifest_fetch": False, "verify_trust": True}, "trust": _trust_settings(trust)}
@@ -366,11 +374,7 @@ def run_c2pa(ev: Evidence) -> Result:
     except Exception as exc:  # native library missing
         res.findings.append(Finding(NOTE, "C2PA library unavailable", str(exc)))
         return res
-    mime = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp",
-            "tif": "image/tiff", "tiff": "image/tiff", "heic": "image/heic", "heif": "image/heif",
-            "avif": "image/avif"}.get(ev.path.suffix.lower().lstrip("."), "image/jpeg")
-    if ev.is_jpeg or ev.is_png:                    # renamed files are common; trust the signature
-        mime = "image/jpeg" if ev.is_jpeg else "image/png"
+    mime = image_mime(ev)
     try:
         store, trust_list = _read_c2pa(c2pa, mime, ev.data, "official"), "official"
         if _untrusted(store):                      # the frozen interim list still counts, but is named apart

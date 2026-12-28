@@ -156,7 +156,7 @@ img{{max-width:100%;height:auto}} .small{{color:#666;font-size:8.5pt}} .f{{margi
                        f'<b>{e(f.title)}</b><br>{e(f.detail).replace(chr(10), "<br>")}</p>')
         for name, view in list(res.views.items())[:2]:
             out.append(image(view, name))
-        shown = res.table[:40] if tool_id not in ("metadata",) else res.table[:400]
+        shown = res.table[:40] if tool_id not in ("metadata", "ailabel") else res.table[:400]
         if shown:
             out.append(table([(e(k), e(str(v)[:1500])) for k, v in shown]))
     out.append("</body></html>")

@@ -206,8 +206,12 @@ def run_metadata(ev: Evidence) -> Result:
     original = _parse_date(tag(meta, "DateTimeOriginal"))
     modified = _parse_date(tag(meta, "ModifyDate", "IFD0")) or _parse_date(tag(meta, "ModifyDate", "XMP"))
     if original and modified and abs((modified - original).total_seconds()) > 60:
-        f.append(Finding(NOTE, "Modified after capture",
-                         f"DateTimeOriginal {original}  vs  ModifyDate {modified}"))
+        dates = f"DateTimeOriginal {original}  vs  ModifyDate {modified}"
+        if modified > original:
+            f.append(Finding(NOTE, "Modified after capture", dates))
+        else:
+            f.append(Finding(NOTE, "Modification date before capture",
+                             f"{dates}\nA clock was set wrong, a date was changed, or the two are in different time zones."))
     digitized = _parse_date(tag(meta, "CreateDate", "ExifIFD"))
     if original and digitized and abs((digitized - original).total_seconds()) > 60:
         f.append(Finding(NOTE, "Capture timestamps disagree", f"DateTimeOriginal {original}  vs  CreateDate {digitized}"))

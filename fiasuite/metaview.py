@@ -657,7 +657,8 @@ _COLOURS = {
         "ExifTool not found": "", "ExifTool could not read the file": "", "Metadata declares AI-edited content": RED,
         "Metadata declares the image as AI-generated": RED, "Generator parameters embedded": RED,
         "Image editor in software trail": ORANGE, "RAW developer in software trail": ORANGE, "XMP edit history present": ORANGE,
-        "Modified after capture": ORANGE, "Capture timestamps disagree": ORANGE, "No camera metadata": ORANGE,
+        "Modified after capture": ORANGE, "Modification date before capture": ORANGE,
+        "Capture timestamps disagree": ORANGE, "No camera metadata": ORANGE,
         "Generator-typical dimensions": ORANGE, "MakerNotes missing": ORANGE, "Pixel dimensions differ from EXIF": ORANGE,
         "ExifTool structural warning": ORANGE},
     "c2pa": {
@@ -676,6 +677,7 @@ _NOTICE_COLOURS = {"Edited.", "MakerNotes missing.", "Little or no metadata.", "
 # a rule that says what a notice says counts once: the notice stays
 _TWINS = {"Image editor in software trail": "Edited.", "RAW developer in software trail": "Edited.",
           "MakerNotes missing": "MakerNotes missing.", "Modified after capture": "Changed after capture.",
+          "Modification date before capture": "Dates disagree.",
           "No camera metadata": "Little or no metadata."}
 
 
@@ -747,7 +749,7 @@ def _about(title: str, tags: list[Tag]) -> list[Tag]:
             ("RAW developer in software trail", lambda t: t.name in software and _RAW_DEVELOPERS.search(t.val)),
             ("XMP edit history present", lambda t: t.g1 == "XMP-xmpMM" and t.name.startswith("History")),
             (("Modified after capture", "Changed after capture."), lambda t: t.name == "ModifyDate"),
-            ("Dates disagree.", lambda t: t.name in ("ModifyDate", "DateTimeOriginal")),
+            (("Dates disagree.", "Modification date before capture"), lambda t: t.name in ("ModifyDate", "DateTimeOriginal")),
             ("Capture timestamps disagree", lambda t: t.name in ("DateTimeOriginal", "CreateDate", "DateCreated")),
             ("Generator-typical dimensions", lambda t: t.g0 == "File" and t.name in ("ImageWidth", "ImageHeight")),
             ("Pixel dimensions differ from EXIF", lambda t: t.name in ("ExifImageWidth", "ExifImageHeight")),

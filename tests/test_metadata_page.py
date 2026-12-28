@@ -9,10 +9,12 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from PIL import Image
 from PySide6.QtWidgets import QApplication, QFrame
 
 from fiasuite import metaview
-from fiasuite.core import ALERT, INFO, WARN, Finding, Result
+from fiasuite.analyses.metadata import run_metadata
+from fiasuite.core import ALERT, INFO, WARN, Evidence, Finding, Result
 from fiasuite.metaview import Tag
 from fiasuite.ui.main import MainWindow
 from fiasuite.ui.metadata_page import GroupCard, MetadataPage, SettingRow, TagTable, map_link
@@ -134,6 +136,22 @@ def test_flags_collect_the_findings_of_every_tool_once():
         ("Embedded thumbnail", ["Thumbnail shows different content"])]
     assert flags.marks == {("IFD0", "Software", "Adobe Photoshop 27.8 (Windows)"): WARN}
     assert "Fine" not in [f.title for f in flags.other]
+
+
+@pytest.mark.parametrize("modified, title, notice", [
+    ("2026:10:23 14:35:16", "Modified after capture", "Changed after capture."),
+    ("2025:10:22 14:35:16", "Modification date before capture", "Dates disagree."),
+    ("2026:10:22 14:35:16", None, None)])
+def test_date_rule_says_which_way_round(tmp_path, modified, title, notice):
+    exif = Image.Exif()
+    exif[306] = modified                                                    # ModifyDate
+    exif.get_ifd(34665)[36867] = "2026:10:22 14:35:16"                      # DateTimeOriginal
+    Image.new("RGB", (40, 30)).save(tmp_path / "a.jpg", exif=exif)
+    ev = Evidence(tmp_path / "a.jpg")
+    res = run_metadata(ev)
+    assert [f.title for f in res.findings if "capture" in f.title] == ([title] if title else [])
+    said = [f.title for _, items in metaview.flags(ev.cache["meta_tags"], {"metadata": res}).sections for f in items]
+    assert title not in said and (notice is None or notice in said)         # the page says it once
 
 
 def test_map_link_needs_coordinates():
